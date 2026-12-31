@@ -1,0 +1,1316 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0b1628">
+<meta name="description" content="Segnapunti per freccette: 101–1001, leg e set, giocatori illimitati, average a 1 e 3 frecce, statistiche, undo/redo del turno, funziona offline.">
+<title>Freccette — Segnapunti</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Freccette">
+<style>
+:root{
+  --bg:#0b1628; --surface:#13233f; --surface2:#1a2f52; --surface3:#22395f;
+  --line:rgba(255,255,255,.10);
+  --text:#f4efe4; --muted:#93a4c0; --gold:#ffcb47; --green:#38d07a; --red:#ff5a5f; --red2:#e63946;
+  --radius:18px;
+  --safe-b:env(safe-area-inset-bottom, 0px);
+  --font:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0; padding:0}
+body{
+  min-height:100dvh;
+  background:radial-gradient(1100px 600px at 50% -10%, #1d3a66 0%, var(--bg) 60%) fixed, var(--bg);
+  color:var(--text); font-family:var(--font); font-size:16px; line-height:1.35;
+  overscroll-behavior-y:none;
+}
+button{font:inherit; color:inherit; cursor:pointer; border:0; background:none; padding:0; touch-action:manipulation}
+button:disabled{opacity:.32; cursor:default}
+input,select{font:inherit; color:inherit}
+input[type=number]{appearance:textfield; -moz-appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+::placeholder{color:rgba(147,164,192,.55)}
+:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+#app{min-height:100dvh; max-width:640px; margin:0 auto; display:flex; flex-direction:column}
+
+/* ---------- home ---------- */
+.hero{padding:26px 18px 6px}
+.brand{display:inline-flex; align-items:center; gap:9px; font-size:12.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:800}
+.bull{display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%; background:conic-gradient(var(--red2) 0 25%, #f3ead3 0 50%, var(--red2) 0 75%, #f3ead3 0); border:2px solid #0b1628; box-shadow:0 0 0 2px var(--green), inset 0 0 0 4px #0b1628, inset 0 0 0 8px var(--red2)}
+.hero h1{font-size:32px; line-height:1.05; margin:8px 0 6px; letter-spacing:-.02em}
+.hero-sub{margin:0; color:var(--muted); font-size:14.5px; max-width:38ch}
+.list{display:grid; gap:10px; padding:14px 14px 10px}
+.game-card{
+  display:flex; flex-direction:column; gap:8px; width:100%; text-align:left;
+  background:linear-gradient(180deg, var(--surface2), var(--surface));
+  border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px;
+  transition:transform .08s ease;
+}
+.game-card:active{transform:scale(.985)}
+.gc-top{display:flex; justify-content:space-between; align-items:baseline; gap:10px}
+.gc-title{font-weight:700; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.gc-date{font-size:12px; color:var(--muted); flex:none}
+.gc-lead{display:flex; align-items:baseline; justify-content:space-between; gap:10px}
+.gc-lead .nm{font-size:18px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.gc-lead .pts{font-size:32px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.01em; color:var(--gold); line-height:1.05}
+.gc-meta{display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12.5px; color:var(--muted); flex-wrap:wrap}
+.gc-tag{background:var(--surface2); border:1px solid var(--line); padding:2px 9px; border-radius:999px; white-space:nowrap}
+.gc-tag.win{color:#1b1930; background:var(--gold); border-color:transparent; font-weight:700}
+.empty{margin:22px 6px; text-align:center; padding:34px 18px; border:1px dashed var(--line); border-radius:var(--radius); color:var(--muted)}
+.empty-ico{font-size:38px; opacity:.9}
+.empty-t{color:var(--text); font-weight:700; font-size:17px; margin:10px 0 4px}
+.empty-s{font-size:14px; margin:0}
+.home-foot{display:flex; justify-content:center; gap:14px; padding:0 14px 122px; margin-top:auto}
+.linkbtn{font-size:13px; color:var(--muted); padding:10px 6px; text-decoration:underline; text-decoration-color:rgba(255,255,255,.2); text-underline-offset:3px}
+
+/* ---------- topbar ---------- */
+.topbar{
+  position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:8px;
+  padding:8px 10px; border-bottom:1px solid var(--line);
+  background:rgba(11,22,40,.92); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+}
+.topbar h1{flex:1; margin:0; font-size:17px; font-weight:700; letter-spacing:.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center}
+.iconbtn{width:44px; height:44px; flex:none; display:grid; place-items:center; border-radius:14px; font-size:24px; line-height:1}
+.iconbtn:active{background:var(--surface)}
+
+/* ---------- game ---------- */
+.meta-strip{display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:12px 14px 2px}
+.meta-pill{font-size:12.5px; font-weight:600; padding:4px 10px; border-radius:999px; background:var(--surface); border:1px solid var(--line); white-space:nowrap}
+.meta-pill.live{color:var(--gold); border-color:rgba(255,203,71,.45)}
+.cards{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; padding:12px 14px 4px}
+.cards.one{grid-template-columns:1fr}
+.pcard{position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; background:linear-gradient(180deg, var(--surface2), var(--surface)); border:1px solid var(--line); border-radius:var(--radius); padding:12px 10px 11px; min-width:0}
+.pcard.active{border-color:rgba(56,208,122,.75); box-shadow:0 0 0 1px rgba(56,208,122,.35), 0 8px 26px rgba(56,208,122,.12)}
+.pcard.winner{border-color:rgba(255,203,71,.75); box-shadow:0 0 0 1px rgba(255,203,71,.4)}
+.pc-name{font-size:13.5px; font-weight:700; color:var(--muted); max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.pcard.active .pc-name{color:var(--green)}
+.pcard.winner .pc-name{color:var(--gold)}
+.pc-score{font-size:clamp(34px,11vw,46px); font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.02em; line-height:1.05; margin:2px 0}
+.pc-sub{font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums}
+.pc-avg{font-size:12px; color:var(--muted); margin-top:4px; font-variant-numeric:tabular-nums; white-space:nowrap}
+.pcard.active .pc-avg{color:var(--green); font-weight:700}
+.turnrow{display:flex; justify-content:center; padding:8px 14px 0}
+.pillbtn{min-height:44px; padding:0 18px; border-radius:999px; background:var(--surface2); border:1px solid var(--line); font-size:14px; font-weight:700}
+.pillbtn:active{background:var(--surface3)}
+.banner{margin:10px 14px 0; padding:12px 14px; border-radius:14px; text-align:center; font-weight:700; font-size:14.5px; background:rgba(255,203,71,.13); border:1px solid rgba(255,203,71,.5); color:var(--gold)}
+.loghead{padding:16px 22px 6px; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:700}
+.log{display:grid; gap:6px; padding:0 14px 122px}
+.lrow{display:grid; grid-template-columns:34px 1fr auto auto; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:9px 12px; font-size:13.5px; font-variant-numeric:tabular-nums}
+.lrow .ln{color:var(--muted); font-size:12px}
+.lrow .lname{font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.lrow .lval{font-weight:800; font-size:16px; min-width:44px; text-align:right}
+.lrow .lrem{color:var(--muted); font-size:12.5px; white-space:nowrap; min-width:78px; text-align:right}
+.lrow.bust .lval{color:var(--red)}
+.lrow.leg .lval{color:var(--gold)}
+.lrow.switchrow{grid-template-columns:34px 1fr; color:var(--muted); font-size:12.5px}
+.logempty{margin:0 14px; padding:24px 16px; text-align:center; border:1px dashed var(--line); border-radius:14px; color:var(--muted); font-size:14px}
+
+/* ---------- buttons / bottom bar ---------- */
+.bottombar{position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; justify-content:center; padding:10px 14px calc(10px + var(--safe-b)); background:linear-gradient(to top, rgba(11,22,40,.99) 45%, rgba(11,22,40,0)); pointer-events:none}
+.bottombar .inner{width:100%; max-width:612px; display:flex; gap:10px; pointer-events:auto}
+.btn{flex:1; min-height:54px; padding:0 16px; border-radius:16px; background:var(--green); color:#062416; font-weight:800; font-size:17px; letter-spacing:.01em; display:flex; align-items:center; justify-content:center; gap:6px}
+.btn:active{filter:brightness(.93)}
+.btn.secondary{background:var(--surface2); color:var(--text); border:1px solid var(--line); font-weight:700}
+.btn.danger{background:rgba(255,90,95,.14); color:var(--red); border:1px solid rgba(255,90,95,.35); font-weight:700; flex:0 0 34%}
+.ubtn{flex:none; width:54px; min-height:54px; border-radius:16px; background:var(--surface2); border:1px solid var(--line); font-size:24px; font-weight:700; display:grid; place-items:center; line-height:1}
+.ubtn:active{background:var(--surface3)}
+
+/* ---------- sheets ---------- */
+.sheet-wrap{position:fixed; left:0; right:0; top:var(--vv-top, 0px); height:var(--vvh, 100dvh); z-index:40; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; overscroll-behavior:contain}
+.backdrop{position:absolute; inset:0; background:rgba(3,8,18,.68)}
+.sheet{position:relative; z-index:1; display:flex; flex-direction:column; width:100%; max-width:640px; max-height:93%; background:#101d35; border-top:1px solid var(--line); border-radius:22px 22px 0 0; box-shadow:0 -18px 50px rgba(0,0,0,.55); animation:up .2s ease}
+@keyframes up{from{transform:translateY(26px); opacity:.5} to{transform:none; opacity:1}}
+.sheet-head{display:flex; align-items:center; gap:8px; padding:12px 12px 6px 18px; flex:none}
+.sheet-head h2{flex:1; margin:0; font-size:19px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.sheet-body{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:4px 16px calc(16px + var(--safe-b)); scroll-padding-bottom:80px}
+.sheet-foot{flex:none; display:flex; gap:10px; padding:10px 16px calc(12px + var(--safe-b)); border-top:1px solid var(--line); background:#101d35}
+.sheet-foot.col{flex-direction:column; align-items:stretch; gap:10px}
+/* tastiera mobile aperta: foglio a tutta altezza disponibile, spazi compatti, suggerimenti nascosti */
+.kb .sheet{max-height:100%}
+.kb .sheet-head{padding:6px 10px 2px 16px}
+.kb .sheet-head h2{font-size:16px}
+.kb .sheet-head .iconbtn{width:38px; height:38px; font-size:20px}
+.kb .sheet .hint{display:none}
+.kb .sheet-body{padding-top:0; padding-bottom:calc(10px + var(--safe-b))}
+.kb .tblock{padding:8px 12px 10px; margin-top:8px}
+.kb .frow{margin-top:6px}
+.kb .pedit{margin-top:6px}
+.kb .sheet-foot{padding:8px 14px calc(8px + var(--safe-b))}
+.kb .btn{min-height:48px; font-size:16px}
+.row2{display:flex; gap:10px}
+.hint{font-size:12.5px; color:var(--muted); margin:8px 2px 0; line-height:1.45}
+.tblock{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:12px 14px 14px; margin-top:12px}
+.tblock h3{margin:0 0 4px; font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); font-weight:700}
+.tblock h3 .h3s{letter-spacing:0; text-transform:none; color:var(--muted); font-weight:600; font-size:12px}
+.frow{display:flex; align-items:center; gap:8px; margin-top:10px}
+.frow label{flex:none; width:104px; font-size:14px; color:var(--muted)}
+.frow input[type=number]{flex:1; min-width:0; height:48px; padding:0 12px; border-radius:12px; background:#0b1628; border:1px solid var(--line); font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; text-align:right}
+.frow input.txt, .pedit input.txt{flex:1; min-width:0; height:48px; padding:0 12px; border-radius:12px; background:#0b1628; border:1px solid var(--line); font-size:16px; font-weight:600; text-align:left}
+.sel{flex:1; min-width:0; height:48px; padding:0 10px; border-radius:12px; background:#0b1628; border:1px solid var(--line); font-size:16px; font-weight:600}
+.chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+.chip{min-height:40px; padding:0 13px; border-radius:999px; background:var(--surface2); border:1px solid var(--line); font-size:13.5px; font-weight:600; white-space:nowrap; display:inline-flex; align-items:center}
+.chip:active{background:var(--surface3)}
+.chip.on{background:var(--green); color:#062416; border-color:transparent; font-weight:800}
+
+/* giocatori nel nuovo gioco */
+.pedit{display:flex; align-items:center; gap:8px; margin-top:8px}
+.pedit .num{flex:none; width:20px; font-size:13px; font-weight:700; color:var(--muted); font-variant-numeric:tabular-nums}
+.pedit input.txt{flex:1}
+.pedit .rm{flex:none; width:42px; height:48px; border-radius:12px; background:transparent; border:1px solid var(--line); color:var(--muted); font-size:16px}
+.pedit .rm:active{background:var(--surface2)}
+
+/* entry sheet */
+.entry-body{display:flex; flex-direction:column; gap:8px; padding-top:2px}
+.ed-rem{text-align:center; color:var(--muted); font-size:14px}
+.ed-rem b{color:var(--text); font-size:18px; font-variant-numeric:tabular-nums}
+.ed-display{text-align:center; font-size:clamp(46px,15vw,64px); font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:.02em; line-height:1.05; min-height:1.1em}
+.ed-display.empty{color:var(--muted); opacity:.5}
+.ed-prev{text-align:center; font-size:14px; font-weight:700; color:var(--muted); min-height:1.3em}
+.ed-prev.bad{color:var(--red)}
+.ed-prev.good{color:var(--gold)}
+.qchips{display:grid; grid-template-columns:repeat(6, 1fr); gap:6px}
+.qchips .chip{justify-content:center; padding:0; min-height:40px; font-size:13px}
+.keypad{display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:2px}
+.key{min-height:58px; border-radius:14px; background:var(--surface2); border:1px solid var(--line); font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; display:grid; place-items:center}
+.key:active{background:var(--surface3)}
+.key.fn{font-size:20px; color:var(--muted)}
+.key.go{background:var(--green); color:#062416; font-size:26px; border-color:transparent}
+.key.go:active{filter:brightness(.93)}
+
+/* stats */
+.bk-grid{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px; margin-top:10px}
+.bk{background:#0b1628; border:1px solid var(--line); border-radius:10px; padding:6px 4px; text-align:center}
+.bk span{display:block; font-size:10.5px; color:var(--muted); white-space:nowrap}
+.bk b{display:block; font-size:17px; font-variant-numeric:tabular-nums}
+.st-line{display:flex; justify-content:space-between; gap:10px; font-size:13.5px; padding:6px 0; border-bottom:1px solid var(--line)}
+.st-line:last-of-type{border-bottom:0}
+.st-line span{color:var(--muted)}
+.st-line b{font-variant-numeric:tabular-nums}
+
+/* menu */
+.menu{display:grid; gap:8px; padding-top:8px; padding-bottom:calc(16px + var(--safe-b))}
+.menu-item{width:100%; text-align:left; padding:16px 14px; border-radius:14px; background:var(--surface); border:1px solid var(--line); font-size:16px; font-weight:600}
+.menu-item:active{background:var(--surface2)}
+.menu-item.danger{color:var(--red); border-color:rgba(255,90,95,.3)}
+.menu .tblock{margin-top:0}
+
+/* winner */
+.winner-box{display:flex; flex-direction:column; align-items:center; gap:6px; padding:18px 8px 6px; text-align:center}
+.winner-trophy{font-size:56px; line-height:1}
+.winner-name{font-size:26px; font-weight:800; color:var(--gold); letter-spacing:-.01em}
+.winner-sub{color:var(--muted); font-size:14px}
+.winner-grid{display:grid; gap:8px; margin-top:12px}
+.winner-row{display:flex; justify-content:space-between; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:10px 14px; font-variant-numeric:tabular-nums}
+.winner-row b{font-size:17px}
+
+/* toast */
+#toast{position:fixed; left:50%; bottom:calc(96px + var(--safe-b)); transform:translate(-50%, 14px); z-index:60; max-width:calc(100vw - 40px); padding:11px 18px; border-radius:999px; background:#f4efe4; color:#0b1628; font-weight:800; font-size:14.5px; text-align:center; opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease; box-shadow:0 8px 28px rgba(0,0,0,.4)}
+#toast.show{opacity:1; transform:translate(-50%, 0)}
+#toast.bad{background:var(--red); color:#fff}
+#toast.good{background:var(--gold); color:#1b1930}
+
+/* print */
+.print-sheet{display:none}
+@media print{
+  html,body{background:#fff !important; color:#000 !important}
+  #app,#toast,.bottombar,.sheet-wrap{display:none !important}
+  .print-sheet{display:block !important; color:#000; font-family:Arial, Helvetica, sans-serif; padding:8px}
+  .print-sheet h1{font-size:20px; margin:0 0 2px}
+  .print-sheet h2{font-size:14px; margin:16px 0 4px}
+  .print-sheet .pm{font-size:12px; margin:0 0 8px; color:#333}
+  .print-sheet table{border-collapse:collapse; width:100%; margin-top:4px}
+  .print-sheet th,.print-sheet td{border:1px solid #999; padding:4px 6px; font-size:12px; text-align:left}
+  .print-sheet th{background:#eee}
+  .print-sheet td.num{text-align:right}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="printRoot"><div class="print-sheet" id="printSheet"></div></div>
+<script>
+(() => {
+'use strict';
+
+const KEY = 'darts-score/v1';
+const STARTS = [101, 301, 501, 701, 1001];
+const LEG_OPTS = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21];
+const SET_OPTS = [3, 5, 7, 9, 11, 13, 15, 17, 19, 21];
+const BUCKETS = ['180', '160–179', '140–159', '120–139', '100–119', '80–99', '60–79', '0–59'];
+const QUICK = [180, 140, 100, 60, 26, 0];
+
+const nf = new Intl.NumberFormat('it-IT');
+const fmt = n => nf.format(Math.round(+n || 0));
+
+let state = { games: [], settings: { sound: true } };
+let ui = {
+  view: 'home', gameId: null, sheet: null,
+  entry: '', newGame: null,
+  focusId: null, sheetBottom: false
+};
+
+/* ---------- helpers ---------- */
+function $(sel, root) { return (root || document).querySelector(sel); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function clampInt(v, lo, hi, def) {
+  const n = Math.round(+v);
+  if (!isFinite(n)) return def;
+  return Math.min(hi, Math.max(lo, n));
+}
+function fmtDate(ts) {
+  const d = new Date(ts || Date.now());
+  const o = { day: 'numeric', month: 'short' };
+  if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric';
+  return d.toLocaleDateString('it-IT', o);
+}
+
+/* ---------- modello ---------- */
+function newStats() { return { turns: 0, points: 0, darts: 0, buckets: [0, 0, 0, 0, 0, 0, 0, 0], legs: 0, sets: 0 }; }
+function normStats(s) {
+  const b = Array.isArray(s && s.buckets) ? s.buckets : [];
+  return {
+    turns: Math.max(0, Math.round(+((s && s.turns) || 0))),
+    points: Math.max(0, Math.round(+((s && s.points) || 0))),
+    darts: Math.max(0, Math.round(+((s && s.darts) || 0))),
+    buckets: Array.from({ length: 8 }, (_, i) => Math.max(0, Math.round(+(b[i] || 0)))),
+    legs: Math.max(0, Math.round(+((s && s.legs) || 0))),
+    sets: Math.max(0, Math.round(+((s && s.sets) || 0)))
+  };
+}
+function normGame(g) {
+  let players = Array.isArray(g.players) ? g.players.filter(p => p && typeof p === 'object').map((p, i) => ({
+    id: String(p.id || uid()),
+    name: String(p.name || ('Giocatore ' + (i + 1))).trim().slice(0, 24) || ('Giocatore ' + (i + 1))
+  })) : [];
+  if (!players.length) players = [{ id: uid(), name: 'Giocatore 1' }, { id: uid(), name: 'Giocatore 2' }];
+  const seen = new Set();
+  players.forEach(p => { while (seen.has(p.id)) p.id = uid(); seen.add(p.id); });
+  const c = g.config || {};
+  const start = STARTS.includes(+c.start) ? +c.start : 501;
+  const legs = LEG_OPTS.includes(+c.legs) ? +c.legs : 3;
+  const sets = (c.sets === 0 || c.sets == null) ? 0 : (SET_OPTS.includes(+c.sets) ? +c.sets : 0);
+  const doubleOut = c.doubleOut !== false;
+  const ids = new Set(players.map(p => p.id));
+  const score = {}, legsWon = {}, setsWon = {}, stats = {};
+  players.forEach(p => {
+    score[p.id] = clampInt(g.score && g.score[p.id], 0, start, start);
+    legsWon[p.id] = clampInt(g.legsWon && g.legsWon[p.id], 0, 21, 0);
+    setsWon[p.id] = clampInt(g.setsWon && g.setsWon[p.id], 0, 21, 0);
+    stats[p.id] = normStats(g.stats && g.stats[p.id]);
+  });
+  const log = Array.isArray(g.log) ? g.log.filter(e => e && (e.t === 'switch' || ids.has(e.pid))).map(e => Object.assign({}, e)) : [];
+  const winnerId = ids.has(g.winnerId) ? g.winnerId : null;
+  return {
+    id: String(g.id || uid()),
+    name: String(g.name || '').trim().slice(0, 32),
+    config: { start, legs, sets, doubleOut },
+    players, score, legsWon, setsWon, stats,
+    currentId: ids.has(g.currentId) ? g.currentId : players[0].id,
+    legStarterId: ids.has(g.legStarterId) ? g.legStarterId : players[0].id,
+    legNo: Math.max(1, Math.round(+(g.legNo || 1))),
+    setNo: Math.max(1, Math.round(+(g.setNo || 1))),
+    log, winnerId, finished: !!winnerId,
+    history: Array.isArray(g.history) ? g.history.slice(-80) : [],
+    future: Array.isArray(g.future) ? g.future.slice(-80) : [],
+    created: g.created || Date.now(),
+    updated: g.updated || Date.now()
+  };
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d && Array.isArray(d.games)) state.games = d.games.filter(Boolean).map(normGame);
+    if (d && d.settings && typeof d.settings.sound === 'boolean') state.settings.sound = d.settings.sound;
+  } catch (e) { console.warn('load', e); }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ v: 1, games: state.games, settings: state.settings })); }
+  catch (e) { console.warn('save', e); alert('Impossibile salvare: memoria del browser piena o bloccata.'); }
+}
+function curGame() { return state.games.find(g => g.id === ui.gameId) || null; }
+function pById(g, id) { return g.players.find(p => p.id === id) || null; }
+function nameOf(g, id) { const p = pById(g, id); return p ? p.name : '—'; }
+function nextPlayer(g, id, dir) {
+  const n = g.players.length;
+  const i = g.players.findIndex(p => p.id === id);
+  if (i < 0) return g.players[0].id;
+  return g.players[(i + (dir || 1) + n) % n].id;
+}
+function needed(bestOf) { return Math.floor(bestOf / 2) + 1; }
+function avg3(st) { return st && st.turns ? st.points / st.turns : null; }
+function avg1(st) { return st && st.darts ? st.points / st.darts : null; }
+function fmtAvg(x) { return x == null ? '—' : (Math.round(x * 100) / 100).toFixed(2); }
+function bucketIdx(v) {
+  if (v === 180) return 0;
+  if (v >= 160) return 1;
+  if (v >= 140) return 2;
+  if (v >= 120) return 3;
+  if (v >= 100) return 4;
+  if (v >= 80) return 5;
+  if (v >= 60) return 6;
+  return 7;
+}
+function configSummary(g) {
+  const c = g.config;
+  const parts = [String(c.start), c.legs === 1 ? '1 leg' : 'Best of ' + c.legs + ' leg'];
+  if (c.sets > 0) parts.push('Best of ' + c.sets + ' set');
+  parts.push(c.doubleOut ? 'Chiusura su doppio' : 'Chiusura diretta');
+  return parts;
+}
+
+/* ---------- storico (undo / redo a snapshot) ---------- */
+function snap(g) {
+  return JSON.stringify({
+    players: g.players, score: g.score, legsWon: g.legsWon, setsWon: g.setsWon,
+    stats: g.stats, currentId: g.currentId, legStarterId: g.legStarterId,
+    legNo: g.legNo, setNo: g.setNo, log: g.log, winnerId: g.winnerId, finished: g.finished
+  });
+}
+function pushHistory(g) {
+  g.history.push(snap(g));
+  if (g.history.length > 80) g.history.shift();
+  g.future = [];
+}
+function restoreSnap(g, s) { Object.assign(g, JSON.parse(s)); }
+function doUndo(g) {
+  if (!g.history.length) return false;
+  g.future.push(snap(g));
+  restoreSnap(g, g.history.pop());
+  g.updated = Date.now();
+  return true;
+}
+function doRedo(g) {
+  if (!g.future.length) return false;
+  g.history.push(snap(g));
+  restoreSnap(g, g.future.pop());
+  g.updated = Date.now();
+  return true;
+}
+
+/* ---------- azioni di gioco ---------- */
+function startNewLegScores(g) {
+  for (const p of g.players) g.score[p.id] = g.config.start;
+}
+function recordTurn(g, v) {
+  if (g.finished) return null;
+  const pid = g.currentId;
+  const rem = g.score[pid];
+  const newRem = rem - v;
+  let bust = false;
+  if (v > rem) bust = true;
+  else if (g.config.doubleOut && newRem === 1) bust = true;
+
+  const st = g.stats[pid];
+  st.turns++;
+  st.darts += 3;
+  const scored = bust ? 0 : v;
+  st.points += scored;
+  st.buckets[bucketIdx(scored)]++;
+
+  let legWon = false, matchWon = false, setWon = false;
+  const info = { t: 'turn', n: g.log.length + 1, pid, v, bust, rem: bust ? rem : newRem, legWon: false, setWon: false, matchWon: false };
+
+  if (bust) {
+    g.currentId = nextPlayer(g, pid);
+  } else if (newRem === 0) {
+    legWon = true;
+    g.score[pid] = 0;
+    g.legsWon[pid]++;
+    st.legs++;
+    const legsNeeded = needed(g.config.legs);
+    if (g.config.sets > 0 && g.legsWon[pid] >= legsNeeded) {
+      setWon = true;
+      g.setsWon[pid]++;
+      st.sets++;
+      for (const p of g.players) g.legsWon[p.id] = 0;
+    }
+    if (g.config.sets > 0) matchWon = g.setsWon[pid] >= needed(g.config.sets);
+    else matchWon = g.legsWon[pid] >= legsNeeded;
+
+    if (matchWon) {
+      g.winnerId = pid;
+      g.finished = true;
+    } else {
+      if (setWon) { g.setNo++; g.legNo = 1; } else { g.legNo++; }
+      startNewLegScores(g);
+      g.legStarterId = nextPlayer(g, g.legStarterId);
+      g.currentId = g.legStarterId;
+    }
+  } else {
+    g.score[pid] = newRem;
+    g.currentId = nextPlayer(g, pid);
+  }
+
+  info.legWon = legWon;
+  info.setWon = setWon;
+  info.matchWon = matchWon;
+  g.log.push(info);
+  g.updated = Date.now();
+  return info;
+}
+function switchTurn(g) {
+  if (g.finished) return;
+  pushHistory(g);
+  g.currentId = nextPlayer(g, g.currentId);
+  g.log.push({ t: 'switch', n: g.log.length + 1, pid: g.currentId });
+  g.updated = Date.now();
+  save();
+}
+function reverseOrder(g) {
+  pushHistory(g);
+  g.players.reverse();
+  g.updated = Date.now();
+  save();
+}
+function addPlayer(g, name) {
+  pushHistory(g);
+  const id = uid();
+  g.players.push({ id, name: String(name || '').trim().slice(0, 24) || ('Giocatore ' + (g.players.length + 1)) });
+  g.score[id] = g.config.start;
+  g.legsWon[id] = 0;
+  g.setsWon[id] = 0;
+  g.stats[id] = newStats();
+  g.updated = Date.now();
+  save();
+}
+function rematch(g) {
+  pushHistory(g);
+  for (const p of g.players) {
+    g.score[p.id] = g.config.start;
+    g.legsWon[p.id] = 0;
+    g.setsWon[p.id] = 0;
+    g.stats[p.id] = newStats();
+  }
+  g.currentId = g.players[0].id;
+  g.legStarterId = g.players[0].id;
+  g.legNo = 1;
+  g.setNo = 1;
+  g.log = [];
+  g.winnerId = null;
+  g.finished = false;
+  g.updated = Date.now();
+  save();
+}
+
+/* ---------- audio ---------- */
+let ac = null;
+function beep(freq, dur, type, vol) {
+  if (!state.settings.sound) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ac = ac || new AC();
+    if (ac.state === 'suspended') ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'sine';
+    o.frequency.value = freq;
+    g.gain.value = vol || 0.05;
+    o.connect(g); g.connect(ac.destination);
+    const t0 = ac.currentTime;
+    o.start(t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + (dur || 0.05));
+    o.stop(t0 + (dur || 0.05) + 0.01);
+  } catch (e) {}
+}
+function sndKey() { beep(620, 0.035, 'triangle', 0.04); }
+function sndTurn() { beep(880, 0.07, 'triangle', 0.05); }
+function sndBust() { beep(170, 0.28, 'sawtooth', 0.05); }
+function sndWin() { beep(880, 0.09, 'triangle', 0.06); setTimeout(() => beep(1175, 0.14, 'triangle', 0.06), 100); setTimeout(() => beep(1568, 0.22, 'triangle', 0.06), 220); }
+
+/* ---------- toast ---------- */
+let toastTimer = null;
+function toast(msg, kind) {
+  const el = $('#toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'show' + (kind ? ' ' + kind : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ''; }, 2000);
+}
+
+/* ---------- viste ---------- */
+function gameCardHTML(g) {
+  const title = g.name ? esc(g.name) : g.players.slice(0, 2).map(p => esc(p.name)).join(' vs ') + (g.players.length > 2 ? ' +' + (g.players.length - 2) : '');
+  const alive = g.players.slice().sort((a, b) => (g.score[a.id] || 0) - (g.score[b.id] || 0));
+  const top = g.winnerId ? pById(g, g.winnerId) : (alive[0] || g.players[0]);
+  const leadScore = g.winnerId ? '🏆' : fmt(g.score[top.id]);
+  const metaLeft = `${g.config.start} · ${g.players.length} giocatori · ${g.config.legs === 1 ? '1 leg' : 'Best of ' + g.config.legs + ' leg'}${g.config.sets > 0 ? ' · ' + g.config.sets + ' set' : ''}`;
+  let badge = '';
+  if (g.finished && g.winnerId) badge = `<span class="gc-tag win">🏆 ${esc(nameOf(g, g.winnerId))}</span>`;
+  else badge = `<span class="gc-tag">Al tiro: ${esc(nameOf(g, g.currentId))}${g.config.sets > 0 ? ' · Set ' + g.setNo + ' Leg ' + g.legNo : ' · Leg ' + g.legNo}</span>`;
+  return `<button class="game-card" data-action="open-game" data-id="${esc(g.id)}">
+    <div class="gc-top"><span class="gc-title">${title}</span><span class="gc-date">${esc(fmtDate(g.updated))}</span></div>
+    <div class="gc-lead"><span class="nm">${esc(top ? top.name : '')}</span><span class="pts">${leadScore}</span></div>
+    <div class="gc-meta"><span>${metaLeft}</span>${badge}</div>
+  </button>`;
+}
+function homeHTML() {
+  const games = state.games.slice().sort((x, y) => (y.updated || 0) - (x.updated || 0));
+  const list = games.length
+    ? games.map(gameCardHTML).join('')
+    : `<div class="empty">
+        <div class="empty-ico">🎯</div>
+        <p class="empty-t">Nessuna partita salvata</p>
+        <p class="empty-s">Tocca <b>＋ Nuova partita</b> per aggiungere i partecipanti e iniziare.</p>
+      </div>`;
+  return `<header class="hero">
+      <div class="brand"><span class="bull"></span><span>Freccette</span></div>
+      <h1>Segnapunti</h1>
+      <p class="hero-sub">501, leg e set, average e statistiche: i punteggi si scalano da soli a ogni turno.</p>
+    </header>
+    <div class="list">${list}</div>
+    <footer class="home-foot">
+      <button class="linkbtn" data-action="export">↓ Esporta backup</button>
+      <button class="linkbtn" data-action="import">↑ Importa backup</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </footer>
+    <div class="bottombar"><div class="inner"><button class="btn" data-action="new-game">＋ Nuova partita</button></div></div>`;
+}
+function playerCardHTML(g, p) {
+  const st = g.stats[p.id];
+  const active = !g.finished && p.id === g.currentId;
+  const won = g.winnerId === p.id;
+  const sub = `${g.config.sets > 0 ? 'Set ' + (g.setsWon[p.id] || 0) + ' · ' : ''}Leg ${g.legsWon[p.id] || 0}`;
+  return `<div class="pcard ${active ? 'active' : ''} ${won ? 'winner' : ''}">
+    <div class="pc-name">${esc(p.name)}${won ? ' 🏆' : ''}</div>
+    <div class="pc-score">${fmt(g.score[p.id])}</div>
+    <div class="pc-sub">${sub}</div>
+    <div class="pc-avg">${active ? '🎯 Al tiro · ' : ''}Avg ${fmtAvg(avg3(st))}</div>
+  </div>`;
+}
+function logHTML(g) {
+  const rows = g.log.slice(-40).reverse().map(e => {
+    if (e.t === 'switch') {
+      return `<div class="lrow switchrow"><span class="ln">#${e.n}</span><span>⇄ turno a ${esc(nameOf(g, e.pid))}</span></div>`;
+    }
+    const nm = esc(nameOf(g, e.pid));
+    let remTxt;
+    if (e.matchWon) remTxt = '🏆 match';
+    else if (e.legWon) remTxt = '🎯 leg';
+    else remTxt = 'resta ' + fmt(e.rem);
+    return `<div class="lrow ${e.bust ? 'bust' : ''} ${e.legWon ? 'leg' : ''}">
+      <span class="ln">#${e.n}</span>
+      <span class="lname">${nm}</span>
+      <span class="lval">${e.bust ? 'BUST' : fmt(e.v)}</span>
+      <span class="lrem">${remTxt}</span>
+    </div>`;
+  }).join('');
+  if (!rows) return `<div class="loghead">Ultimi turni</div><div class="logempty">Nessun turno ancora.<br>Tocca <b>Inserisci punteggio</b> per segnare le prime 3 frecce.</div>`;
+  return `<div class="loghead">Ultimi turni</div><section class="log">${rows}</section>`;
+}
+function gameHTML() {
+  const g = curGame();
+  if (!g) return '';
+  const cards = g.players.map(p => playerCardHTML(g, p)).join('');
+  const meta = configSummary(g).map((x, i) => `<span class="meta-pill ${i === 0 ? 'live' : ''}">${esc(x)}</span>`).join('') +
+    `<span class="meta-pill live">${g.config.sets > 0 ? 'Set ' + g.setNo + ' · ' : ''}Leg ${g.legNo}</span>`;
+  let banner = '';
+  if (g.finished && g.winnerId) {
+    banner = `<div class="banner">🏆 ${esc(nameOf(g, g.winnerId))} vince il match</div>`;
+  }
+  const bar = g.finished
+    ? `<button class="ubtn" data-action="undo" aria-label="Indietro di un turno" ${g.history.length ? '' : 'disabled'}>↶</button>
+       <button class="btn" data-action="open-stats">📊 Statistiche</button>
+       <button class="btn secondary" data-action="rematch">↺ Rivincita</button>
+       <button class="ubtn" data-action="redo" aria-label="Avanti di un turno" ${g.future.length ? '' : 'disabled'}>↷</button>`
+    : `<button class="ubtn" data-action="undo" aria-label="Indietro di un turno" ${g.history.length ? '' : 'disabled'}>↶</button>
+       <button class="btn" data-action="open-entry">Inserisci punteggio</button>
+       <button class="ubtn" data-action="redo" aria-label="Avanti di un turno" ${g.future.length ? '' : 'disabled'}>↷</button>`;
+  return `<header class="topbar">
+      <button class="iconbtn" data-action="back" aria-label="Indietro">‹</button>
+      <h1>${g.name ? esc(g.name) : 'Partita'}</h1>
+      <button class="iconbtn" data-action="menu" aria-label="Menu partita">⋯</button>
+    </header>
+    <div class="meta-strip">${meta}</div>
+    ${banner}
+    <section class="cards ${g.players.length === 1 ? 'one' : ''}">${cards}</section>
+    ${g.finished ? '' : `<div class="turnrow"><button class="pillbtn" data-action="switch-turn">⇄ Inverti turno</button></div>`}
+    ${logHTML(g)}
+    <div class="bottombar"><div class="inner">${bar}</div></div>`;
+}
+
+/* ---------- sheets ---------- */
+function sheetWrap(inner) {
+  return `<div class="sheet-wrap"><div class="backdrop" data-action="close-sheet"></div>${inner}</div>`;
+}
+function sheetHTML() {
+  if (ui.sheet === 'new') return newGameSheet();
+  if (ui.sheet === 'entry') return entrySheet();
+  if (ui.sheet === 'stats') return statsSheet();
+  if (ui.sheet === 'menu') return menuSheet();
+  if (ui.sheet === 'rename') return renameSheet();
+  if (ui.sheet === 'add-player') return addPlayerSheet();
+  if (ui.sheet === 'winner') return winnerSheet();
+  return '';
+}
+function playerRowsHTML() {
+  const arr = ui.newGame.players;
+  return arr.map((name, i) => `<div class="pedit">
+      <span class="num">${i + 1}</span>
+      <input class="txt" id="ng-p-${i}" type="text" maxlength="24" data-bind="ng-player" data-idx="${i}" value="${esc(name)}" placeholder="${i === 0 ? 'Nome giocatore 1 (inizia)' : 'Nome giocatore ' + (i + 1)}" autocomplete="off" autocapitalize="words" enterkeyhint="next" onfocus="this.select()">
+      ${arr.length > 2 ? `<button class="rm" data-action="ng-player-rm" data-idx="${i}" aria-label="Rimuovi giocatore ${i + 1}">✕</button>` : ''}
+    </div>`).join('');
+}
+function newGameSheet() {
+  const d = ui.newGame;
+  return sheetWrap(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Nuova partita">
+    <div class="sheet-head"><h2>Nuova partita</h2><button class="iconbtn" data-action="close-sheet" aria-label="Chiudi">✕</button></div>
+    <div class="sheet-body">
+      <div class="tblock">
+        <h3>Partita</h3>
+        <div class="frow"><label for="ng-name">Nome</label><input id="ng-name" class="txt" type="text" maxlength="32" placeholder="Opzionale" value="${esc(d.name)}" autocomplete="off" autocapitalize="words" enterkeyhint="done"></div>
+      </div>
+      <div class="tblock">
+        <h3>Tipo di partita</h3>
+        <div class="chips">
+          ${STARTS.map(s => `<button class="chip ${d.start === s ? 'on' : ''}" data-action="ng-start" data-val="${s}">${s}</button>`).join('')}
+        </div>
+        <p class="hint">Si parte da ${d.start} e si scende a 0.</p>
+      </div>
+      <div class="tblock">
+        <h3>Leg, set e chiusura</h3>
+        <div class="frow"><label for="ng-legs">Leg</label>
+          <select id="ng-legs" class="sel" data-bind="ng-legs">${LEG_OPTS.map(n => `<option value="${n}" ${d.legs === n ? 'selected' : ''}>${n === 1 ? '1 leg (secca)' : 'Best of ' + n + ' leg'}</option>`).join('')}</select>
+        </div>
+        <div class="frow"><label for="ng-sets">Set</label>
+          <select id="ng-sets" class="sel" data-bind="ng-sets">
+            <option value="0" ${!d.sets ? 'selected' : ''}>Nessuno (un set)</option>
+            ${SET_OPTS.map(n => `<option value="${n}" ${d.sets === n ? 'selected' : ''}>Best of ${n} set</option>`).join('')}
+          </select>
+        </div>
+        <div class="chips"><button class="chip ${d.doubleOut ? 'on' : ''}" data-action="ng-double">Chiusura su doppio</button></div>
+        <p class="hint">Ogni turno = 3 frecce: inserisci il totale (0–180). Con la chiusura su doppio fa bust chi va sotto zero o resta a 1.</p>
+      </div>
+      <div class="tblock">
+        <h3>Giocatori <span class="h3s">(in ordine di tiro)</span></h3>
+        <div id="ng-players">${playerRowsHTML()}</div>
+        <button class="chip" style="margin-top:10px" data-action="ng-player-add">＋ Aggiungi giocatore</button>
+        <p class="hint">Il primo della lista inizia il primo leg; poi si alterna a ogni leg.</p>
+      </div>
+    </div>
+    <div class="sheet-foot"><button class="btn" data-action="new-create">Inizia partita</button></div>
+  </div>`);
+}
+function entrySheet() {
+  const g = curGame();
+  if (!g) return '';
+  const p = pById(g, g.currentId);
+  const rem = g.score[g.currentId];
+  return sheetWrap(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Inserisci punteggio">
+    <div class="sheet-head">
+      <h2>Turno di ${esc(p.name)}</h2>
+      <button class="iconbtn" data-action="close-sheet" aria-label="Chiudi">✕</button>
+    </div>
+    <div class="sheet-body entry-body">
+      <div class="ed-rem">Restano <b>${fmt(rem)}</b></div>
+      <div class="ed-display ${ui.entry === '' ? 'empty' : ''}" id="edDisplay">${ui.entry === '' ? '—' : esc(ui.entry)}</div>
+      <div class="ed-prev" id="edPrev">Totale delle 3 frecce (0–180)</div>
+      <div class="qchips">
+        ${QUICK.map(v => `<button class="chip" data-action="entry-quick" data-val="${v}">${v}</button>`).join('')}
+      </div>
+      <div class="keypad">
+        ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="key" data-action="entry-digit" data-val="${n}">${n}</button>`).join('')}
+        <button class="key fn" data-action="entry-back" aria-label="Cancella ultima cifra">⌫</button>
+        <button class="key" data-action="entry-digit" data-val="0">0</button>
+        <button class="key go" id="edGo" data-action="entry-confirm" aria-label="Conferma punteggio">✓</button>
+      </div>
+    </div>
+  </div>`);
+}
+function statsBlockHTML(g, p) {
+  const st = g.stats[p.id];
+  const bks = st.buckets.map((c, i) => `<div class="bk"><span>${BUCKETS[i]}</span><b>${c}</b></div>`).join('');
+  return `<div class="tblock">
+    <h3>${esc(p.name)}</h3>
+    <div class="st-line"><span>Average 3 frecce</span><b>${fmtAvg(avg3(st))}</b></div>
+    <div class="st-line"><span>Average 1 freccia</span><b>${fmtAvg(avg1(st))}</b></div>
+    <div class="st-line"><span>Turni giocati</span><b>${st.turns}</b></div>
+    <div class="st-line"><span>Frecciate lanciate</span><b>${st.darts}</b></div>
+    <div class="st-line"><span>Leg vinti</span><b>${st.legs}</b></div>
+    ${g.config.sets > 0 ? `<div class="st-line"><span>Set vinti</span><b>${st.sets}</b></div>` : ''}
+    <div class="bk-grid">${bks}</div>
+    <p class="hint">Fasce del punteggio per turno (i bust contano 0 punti in 0–59).</p>
+  </div>`;
+}
+function statsSheet() {
+  const g = curGame();
+  if (!g) return '';
+  return sheetWrap(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Statistiche">
+    <div class="sheet-head"><h2>Statistiche e average</h2><button class="iconbtn" data-action="close-sheet" aria-label="Chiudi">✕</button></div>
+    <div class="sheet-body">
+      <p class="hint">${esc(configSummary(g).join(' · '))} · ${g.players.length} giocatori</p>
+      ${g.players.map(p => statsBlockHTML(g, p)).join('')}
+    </div>
+    <div class="sheet-foot col">
+      <div class="row2">
+        <button class="btn secondary" data-action="close-sheet">Chiudi</button>
+        <button class="btn" data-action="print">🖨 Stampa / PDF</button>
+      </div>
+    </div>
+  </div>`);
+}
+function menuSheet() {
+  const g = curGame();
+  if (!g) return '';
+  return sheetWrap(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Menu partita">
+    <div class="sheet-head"><h2>Partita</h2><button class="iconbtn" data-action="close-sheet" aria-label="Chiudi">✕</button></div>
+    <div class="sheet-body menu">
+      <button class="menu-item" data-action="add-player-open">👤 Aggiungi giocatore</button>
+      <button class="menu-item" data-action="reverse-order">⇄ Inverti ordine di tiro</button>
+      <button class="menu-item" data-action="open-stats">📊 Statistiche e average</button>
+      <button class="menu-item" data-action="print">🖨 Stampa / PDF</button>
+      <button class="menu-item" data-action="toggle-sound">${state.settings.sound ? '🔊' : '🔇'} Suoni: ${state.settings.sound ? 'ON' : 'OFF'}</button>
+      <button class="menu-item" data-action="fullscreen">⛶ Schermo intero</button>
+      <button class="menu-item" data-action="open-rename">✏️ Rinomina partita</button>
+      <button class="menu-item" data-action="rematch">↺ Rivincita (stessi giocatori, azzera)</button>
+      <button class="menu-item danger" data-action="delete-game">🗑 Elimina partita</button>
+    </div>
+  </div>`);
+}
+function renameSheet() {
+  const g = curGame();
+  if (!g) return '';
+  return sheetWrap(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Rinomina partita">
+    <div class="sheet-head"><h2>Rinomina partita</h2><button class="iconbtn" data-action="close-sheet" aria-label="Chiudi">✕</button></div>
+    <div class="sheet-body">
+      <div class="tblock">
+        <div class="frow"><label for="rn-name">Nome</label><input id="rn-name" class="txt" type="text" maxlength="32" value="${esc(g.name)}" placeholder="Es. Venerdì al pub" autocomplete="off" autocapitalize="words" enterkeyhint="done" onfocus="this.select()"></div>
+      </div>
+    </div>
+    <div class="sheet-foot"><button class="btn" data-action="rename-save">Salva nome</button></div>
+  </div>`);
+}
+function addPlayerSheet() {
+  return sheetWrap(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Aggiungi giocatore">
+    <div class="sheet-head"><h2>Aggiungi giocatore</h2><button class="iconbtn" data-action="close-sheet" aria-label="Chiudi">✕</button></div>
+    <div class="sheet-body">
+      <div class="tblock">
+        <div class="frow"><label for="ap-name">Nome</label><input id="ap-name" class="txt" type="text" maxlength="24" placeholder="Nome giocatore" autocomplete="off" autocapitalize="words" enterkeyhint="done"></div>
+        <p class="hint">Il nuovo giocatore entra nel turno successivo con il punteggio iniziale (${curGame() ? curGame().config.start : 501}).</p>
+      </div>
+    </div>
+    <div class="sheet-foot"><button class="btn" data-action="add-player-save">Aggiungi</button></div>
+  </div>`);
+}
+function winnerSheet() {
+  const g = curGame();
+  if (!g || !g.winnerId) return '';
+  const w = pById(g, g.winnerId);
+  const rows = g.players.map(p => {
+    const st = g.stats[p.id];
+    return `<div class="winner-row"><span>${esc(p.name)}</span><b>Avg ${fmtAvg(avg3(st))}</b></div>`;
+  }).join('');
+  return sheetWrap(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Vincitore">
+    <div class="sheet-head"><h2>Fine partita</h2><button class="iconbtn" data-action="close-sheet" aria-label="Chiudi">✕</button></div>
+    <div class="sheet-body">
+      <div class="winner-box">
+        <div class="winner-trophy">🏆</div>
+        <div class="winner-name">${esc(w.name)} vince!</div>
+        <div class="winner-sub">${g.config.sets > 0 ? 'Set vinti: ' + (g.setsWon[w.id] || 0) : 'Leg vinti: ' + (g.legsWon[w.id] || 0)} · ${g.config.start} · ${g.config.legs === 1 ? '1 leg' : 'Best of ' + g.config.legs + ' leg'}</div>
+      </div>
+      <div class="winner-grid">${rows}</div>
+    </div>
+    <div class="sheet-foot col">
+      <div class="row2">
+        <button class="btn secondary" data-action="open-stats">📊 Statistiche</button>
+        <button class="btn" data-action="rematch">↺ Rivincita</button>
+      </div>
+    </div>
+  </div>`);
+}
+
+/* ---------- stampa / PDF ---------- */
+function printReport(g) {
+  const sheet = $('#printSheet');
+  if (!sheet) return;
+  const head = g.players.map(p => `<th>${esc(p.name)}</th>`).join('');
+  const row = (label, fn) => `<tr><td>${label}</td>${g.players.map(p => `<td class="num">${fn(p, g.stats[p.id])}</td>`).join('')}</tr>`;
+  const bkRows = BUCKETS.map((b, i) => `<tr><td>${b}</td>${g.players.map(p => `<td class="num">${g.stats[p.id].buckets[i]}</td>`).join('')}</tr>`).join('');
+  const winner = g.winnerId ? `<p class="pm"><b>Vincitore: ${esc(nameOf(g, g.winnerId))}</b></p>` : '';
+  sheet.innerHTML = `<h1>Partita di freccette${g.name ? ' — ' + esc(g.name) : ''}</h1>
+    <p class="pm">${esc(fmtDate(Date.now()))} · ${esc(configSummary(g).join(' · '))} · ${g.players.length} giocatori · ${g.config.sets > 0 ? 'Set ' + g.setNo + ' · ' : ''}Leg ${g.legNo}</p>
+    ${winner}
+    <h2>Riepilogo</h2>
+    <table>
+      <tr><th></th>${head}</tr>
+      ${row('Punteggio rimasto', (p) => fmt(g.score[p.id]))}
+      ${row('Average 3 frecce', (p, st) => fmtAvg(avg3(st)))}
+      ${row('Average 1 freccia', (p, st) => fmtAvg(avg1(st)))}
+      ${row('Turni giocati', (p, st) => st.turns)}
+      ${row('Frecciate lanciate', (p, st) => st.darts)}
+      ${row('Leg vinti', (p, st) => st.legs)}
+      ${g.config.sets > 0 ? row('Set vinti', (p, st) => st.sets) : ''}
+      ${row('Leg in corso', (p) => g.legsWon[p.id] || 0)}
+    </table>
+    <h2>Fasce di punteggio per turno</h2>
+    <table>
+      <tr><th>Punteggio</th>${head}</tr>
+      ${bkRows}
+    </table>`;
+  document.getElementById('printRoot').style.display = 'block';
+  setTimeout(() => { try { window.print(); } catch (e) {} }, 60);
+}
+window.addEventListener('afterprint', () => {
+  const pr = document.getElementById('printRoot');
+  if (pr) pr.style.display = '';
+});
+
+/* ---------- render ---------- */
+function afterRender() {
+  if (ui.focusId) {
+    const el = document.getElementById(ui.focusId);
+    if (el) { try { el.focus(); if (el.select) el.select(); } catch (e) {} }
+    ui.focusId = null;
+  }
+  if (ui.sheetBottom) {
+    const b = $('.sheet-body');
+    if (b) b.scrollTop = b.scrollHeight;
+    ui.sheetBottom = false;
+  }
+  if (ui.sheet === 'entry') updateEntryUI();
+}
+function render(keepScroll) {
+  const y = window.scrollY || 0;
+  if (ui.view === 'game' && !curGame()) { ui.view = 'home'; ui.gameId = null; }
+  const app = document.getElementById('app');
+  app.innerHTML = (ui.view === 'game' ? gameHTML() : homeHTML()) + sheetHTML();
+  window.scrollTo(0, keepScroll ? y : 0);
+  afterRender();
+}
+
+/* ---------- aggiornamenti live ---------- */
+function updateEntryUI() {
+  const g = curGame();
+  if (!g) return;
+  const disp = document.getElementById('edDisplay');
+  const prev = document.getElementById('edPrev');
+  const go = document.getElementById('edGo');
+  if (!disp) return;
+  const e = ui.entry;
+  disp.textContent = e === '' ? '—' : e;
+  disp.classList.toggle('empty', e === '');
+  const v = e === '' ? null : parseInt(e, 10);
+  let txt = 'Totale delle 3 frecce (0–180)', bad = false, good = false;
+  if (v != null) {
+    if (v > 180) { txt = 'Massimo 180 per turno'; bad = true; }
+    else {
+      const rem = g.score[g.currentId];
+      if (v > rem) { txt = `BUST — restano ${rem}`; bad = true; }
+      else if (g.config.doubleOut && rem - v === 1) { txt = `BUST — restano ${rem}`; bad = true; }
+      else if (rem - v === 0) { txt = 'CHECKOUT! 🎯'; good = true; }
+      else { txt = `Restano ${fmt(rem - v)}`; }
+    }
+  }
+  if (prev) {
+    prev.textContent = txt;
+    prev.classList.toggle('bad', bad);
+    prev.classList.toggle('good', good);
+  }
+  if (go) go.disabled = (e === '' || v > 180);
+}
+function syncNewGameFromDom() {
+  const d = ui.newGame;
+  if (!d) return;
+  const nm = $('#ng-name');
+  if (nm) d.name = nm.value;
+  document.querySelectorAll('input[data-bind="ng-player"]').forEach(el => {
+    const i = +el.dataset.idx;
+    if (i >= 0 && i < d.players.length) d.players[i] = el.value;
+  });
+  const lg = $('#ng-legs');
+  if (lg) d.legs = +lg.value;
+  const st = $('#ng-sets');
+  if (st) d.sets = +st.value;
+}
+
+/* ---------- mutazioni ---------- */
+function createGame() {
+  syncNewGameFromDom();
+  const d = ui.newGame;
+  const players = d.players.map((s, i) => {
+    const n = String(s || '').trim().slice(0, 24);
+    return { id: uid(), name: n || ('Giocatore ' + (i + 1)) };
+  });
+  while (players.length < 2) players.push({ id: uid(), name: 'Giocatore ' + (players.length + 1) });
+  const start = STARTS.includes(+d.start) ? +d.start : 501;
+  const now = Date.now();
+  const g = normGame({
+    id: uid(), name: (d.name || '').trim().slice(0, 32),
+    config: { start, legs: d.legs, sets: d.sets, doubleOut: d.doubleOut },
+    players, created: now, updated: now
+  });
+  state.games.push(g);
+  save();
+  ui.gameId = g.id; ui.view = 'game'; ui.sheet = null; ui.entry = ''; ui.newGame = null;
+  render();
+}
+function exportData() {
+  const data = JSON.stringify({ app: 'darts-score', v: 1, exported: new Date().toISOString(), games: state.games, settings: state.settings }, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const dt = new Date();
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `freccette-backup-${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+function importFile(file, inp) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const d = JSON.parse(String(reader.result));
+      const games = Array.isArray(d) ? d : (d && Array.isArray(d.games) ? d.games : null);
+      if (!games) throw new Error('formato');
+      const mapped = games.filter(Boolean).map(normGame);
+      if (confirm(`Importare ${mapped.length} ${mapped.length === 1 ? 'partita' : 'partite'}? Le partite attuali verranno sostituite.`)) {
+        state.games = mapped;
+        save();
+        ui.sheet = null; ui.view = 'home'; ui.gameId = null;
+        render();
+      }
+    } catch (err) {
+      alert('File di backup non valido.');
+    } finally {
+      if (inp) inp.value = '';
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ---------- eventi ---------- */
+function openNewGame() {
+  ui.newGame = { name: '', start: 501, legs: 3, sets: 0, doubleOut: true, players: ['', ''] };
+  ui.sheet = 'new';
+  render(true);
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const a = el.dataset.action;
+  const g = curGame();
+  switch (a) {
+    case 'new-game':
+      openNewGame(); break;
+    case 'open-game': {
+      const id = el.dataset.id;
+      if (state.games.some(x => x.id === id)) { ui.gameId = id; ui.view = 'game'; ui.sheet = null; ui.entry = ''; render(); }
+      break;
+    }
+    case 'back':
+      ui.view = 'home'; ui.gameId = null; ui.sheet = null; render(); break;
+    case 'menu':
+      ui.sheet = 'menu'; render(true); break;
+    case 'close-sheet':
+      ui.sheet = null; ui.entry = ''; render(true); break;
+    case 'ng-start': {
+      syncNewGameFromDom();
+      ui.newGame.start = +el.dataset.val;
+      render(true); break;
+    }
+    case 'ng-double': {
+      syncNewGameFromDom();
+      ui.newGame.doubleOut = !ui.newGame.doubleOut;
+      render(true); break;
+    }
+    case 'ng-player-add': {
+      syncNewGameFromDom();
+      if (ui.newGame.players.length >= 20) break;
+      ui.newGame.players.push('');
+      ui.focusId = 'ng-p-' + (ui.newGame.players.length - 1);
+      ui.sheetBottom = true;
+      render(true);
+      break;
+    }
+    case 'ng-player-rm': {
+      syncNewGameFromDom();
+      const i = +el.dataset.idx;
+      if (ui.newGame.players.length <= 2) break;
+      ui.newGame.players.splice(i, 1);
+      render(true);
+      break;
+    }
+    case 'new-create':
+      createGame(); break;
+    case 'open-entry':
+      if (!g || g.finished) break;
+      ui.entry = ''; ui.sheet = 'entry'; render(true); break;
+    case 'entry-digit': {
+      let d = ui.entry;
+      const n = el.dataset.val;
+      if (d.length >= 3) break;
+      if (d === '0') d = '';
+      ui.entry = d + n;
+      sndKey();
+      updateEntryUI();
+      break;
+    }
+    case 'entry-back':
+      ui.entry = ui.entry.slice(0, -1);
+      sndKey();
+      updateEntryUI();
+      break;
+    case 'entry-quick':
+      ui.entry = String(el.dataset.val);
+      sndKey();
+      updateEntryUI();
+      break;
+    case 'entry-confirm': {
+      if (!g || g.finished) break;
+      const v = ui.entry === '' ? null : parseInt(ui.entry, 10);
+      if (v == null || !isFinite(v) || v < 0 || v > 180) break;
+      pushHistory(g);
+      const res = recordTurn(g, v);
+      save();
+      ui.entry = '';
+      if (!res) { render(true); break; }
+      if (res.matchWon) {
+        sndWin();
+        ui.sheet = 'winner';
+        render(true);
+      } else {
+        if (res.bust) { sndBust(); toast(`Bust! ${nameOf(g, res.pid)} resta a ${fmt(res.rem)}`, 'bad'); }
+        else if (res.setWon) {
+          sndWin();
+          toast(`🏆 Set a ${nameOf(g, res.pid)}!`, 'good');
+        } else if (res.legWon) {
+          sndWin();
+          toast(`🎯 Leg a ${nameOf(g, res.pid)}`, 'good');
+        } else { sndTurn(); }
+        ui.sheet = null;
+        render(true);
+      }
+      break;
+    }
+    case 'switch-turn':
+      if (!g || g.finished) break;
+      switchTurn(g);
+      toast('⇄ Turno a ' + nameOf(g, g.currentId));
+      render(true);
+      break;
+    case 'undo': {
+      if (!g) break;
+      if (doUndo(g)) { save(); toast('↶ Turno annullato'); render(true); }
+      break;
+    }
+    case 'redo': {
+      if (!g) break;
+      if (doRedo(g)) { save(); toast('↷ Turno ripristinato'); render(true); }
+      break;
+    }
+    case 'reverse-order': {
+      if (!g) break;
+      reverseOrder(g);
+      ui.sheet = null;
+      toast('⇄ Ordine di tiro invertito');
+      render(true);
+      break;
+    }
+    case 'open-stats':
+      ui.sheet = 'stats'; render(true); break;
+    case 'print': {
+      if (!g) break;
+      printReport(g);
+      break;
+    }
+    case 'toggle-sound': {
+      state.settings.sound = !state.settings.sound;
+      save();
+      if (state.settings.sound) sndTurn();
+      render(true);
+      break;
+    }
+    case 'fullscreen': {
+      try {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+      } catch (err) {}
+      break;
+    }
+    case 'open-rename':
+      ui.sheet = 'rename'; render(true); break;
+    case 'rename-save': {
+      if (g) {
+        g.name = (((($('#rn-name') || {}).value) || '').trim()).slice(0, 32);
+        g.updated = Date.now();
+        save();
+      }
+      ui.sheet = null; render(true); break;
+    }
+    case 'rematch': {
+      if (!g) break;
+      if (g.log.length && !confirm('Rivincita: azzerare punteggi, leg e statistiche e ripartire con gli stessi giocatori?')) {
+        ui.sheet = null; render(true); break;
+      }
+      rematch(g);
+      ui.sheet = null;
+      toast('↺ Si riparte!');
+      render(true);
+      break;
+    }
+    case 'add-player-open':
+      ui.sheet = 'add-player'; ui.focusId = 'ap-name'; render(true); break;
+    case 'add-player-save': {
+      if (!g) break;
+      const name = ((($('#ap-name') || {}).value) || '').trim();
+      addPlayer(g, name);
+      ui.sheet = null; render(true);
+      break;
+    }
+    case 'delete-game': {
+      if (!g) break;
+      const label = g.name ? '"' + g.name + '"' : g.players.slice(0, 2).map(p => p.name).join(' vs ');
+      if (confirm('Eliminare la partita ' + label + '?')) {
+        state.games = state.games.filter(x => x.id !== g.id);
+        save();
+        ui.sheet = null; ui.gameId = null; ui.view = 'home';
+        render();
+      } else {
+        ui.sheet = null; render(true);
+      }
+      break;
+    }
+    case 'export':
+      exportData(); break;
+    case 'import': {
+      const f = $('#importFile');
+      if (f) f.click();
+      break;
+    }
+  }
+});
+
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (!el || !el.dataset) return;
+  const bind = el.dataset.bind;
+  if (bind === 'ng-player' && ui.newGame) {
+    const i = +el.dataset.idx;
+    if (i >= 0 && i < ui.newGame.players.length) ui.newGame.players[i] = el.value;
+  }
+});
+
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (!el || !el.dataset) return;
+  if (el.dataset.bind === 'ng-legs' && ui.newGame) ui.newGame.legs = +el.value;
+  if (el.dataset.bind === 'ng-sets' && ui.newGame) ui.newGame.sets = +el.value;
+  if (el.id === 'importFile' && el.files && el.files[0]) importFile(el.files[0], el);
+});
+
+document.addEventListener('focusin', e => {
+  const el = e.target;
+  if (!el || !el.matches || !el.matches('input, textarea, select')) return;
+  if (!el.closest('.sheet-body')) return;
+  /* la tastiera mobile copre parte dello schermo: porta il campo al centro del foglio */
+  setTimeout(() => {
+    try { el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' }); }
+    catch (_) { try { el.scrollIntoView(); } catch (__) {} }
+  }, 320);
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (ui.sheet) { ui.sheet = null; ui.entry = ''; render(true); }
+    return;
+  }
+  const el = e.target;
+  const inField = el && el.matches && el.matches('input, textarea, select');
+  // digitazione rapida da tastiera quando è aperto il tastierino
+  if (ui.sheet === 'entry' && !inField) {
+    if (/^[0-9]$/.test(e.key)) {
+      e.preventDefault();
+      const k = document.querySelector(`[data-action="entry-digit"][data-val="${e.key}"]`);
+      if (k) k.click();
+      return;
+    }
+    if (e.key === 'Backspace') {
+      e.preventDefault();
+      const k = document.querySelector('[data-action="entry-back"]');
+      if (k) k.click();
+      return;
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const k = document.querySelector('[data-action="entry-confirm"]');
+      if (k && !k.disabled) k.click();
+      return;
+    }
+  }
+  if (e.key !== 'Enter') return;
+  if (!el || !el.dataset) return;
+  const bind = el.dataset.bind;
+  if (bind === 'ng-player' && ui.newGame) {
+    e.preventDefault();
+    const inputs = Array.from(document.querySelectorAll('input[data-bind="ng-player"]'));
+    const pos = inputs.indexOf(el);
+    if (pos === inputs.length - 1) {
+      const add = document.querySelector('[data-action="ng-player-add"]');
+      if (add) add.click();
+    } else if (inputs[pos + 1]) {
+      inputs[pos + 1].focus();
+      if (inputs[pos + 1].select) inputs[pos + 1].select();
+    }
+  } else if (el.id === 'ap-name') {
+    e.preventDefault();
+    const b = document.querySelector('[data-action="add-player-save"]');
+    if (b) b.click();
+  } else if (el.id === 'rn-name') {
+    e.preventDefault();
+    const b = document.querySelector('[data-action="rename-save"]');
+    if (b) b.click();
+  } else if (el.id === 'ng-name') {
+    e.preventDefault();
+    el.blur();
+  }
+});
+
+/* ---------- viewport mobile: segue la tastiera (visualViewport) ---------- */
+const rootEl = document.documentElement;
+function syncViewport() {
+  const vv = window.visualViewport;
+  const h = Math.round(vv ? vv.height : window.innerHeight);
+  const top = Math.round(vv ? (vv.offsetTop || 0) : 0);
+  rootEl.style.setProperty('--vvh', h + 'px');
+  rootEl.style.setProperty('--vv-top', top + 'px');
+  const kb = Math.max(0, Math.round(window.innerHeight - h - top));
+  rootEl.classList.toggle('kb', kb > 120);
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', syncViewport);
+  window.visualViewport.addEventListener('scroll', syncViewport);
+}
+window.addEventListener('resize', syncViewport);
+window.addEventListener('orientationchange', () => setTimeout(syncViewport, 300));
+
+/* ---------- boot ---------- */
+load();
+syncViewport();
+render();
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')
+    && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+})();
+</script>
+</body>
+</html>
