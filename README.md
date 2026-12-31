@@ -10,13 +10,12 @@ Ispirato a [darts-scoring.com](https://darts-scoring.com/), senza pubblicità n�
 - **Tipo di partita**: 101, 301, 501 (predefinito), 701, 1001.
 - **Leg e set**: 1 leg secco oppure best of 3…21; nessun set oppure best of 3…21 set. A ogni leg il giocatore di partenza si alterna.
 - **Chiusura su doppio** (attivabile/disattivabile): fa bust chi va sotto zero o resta a 1. Con la chiusura diretta il bust c'è solo andando sotto zero.
-- **Turno**: ogni turno vale 3 frecce — inserisci il totale (0–180) con il tastierino o i tasti rapidi (180, 140, 100, 60, 26, 0). L'anteprima ti dice subito quanto resta, se è bust o se è checkout.
-- **Turno automatico**: appena confermi il punteggio, il tastierino resta aperto e passa da solo al giocatore successivo (con il suo punteggio e la sua chiusura consigliata). Non serve toccare ogni volta "Inserisci punteggio".
-- **Chiusura consigliata**: quando restano 2–170 punti, la scheda del giocatore di turno e il tastierino mostrano la combinazione suggerita (es. 141 → T20 T19 D12, 50 → BULL). Se il numero non è chiudibile in 3 frecce compare un avviso.
-- **Inverti turno**: il pulsante ⇄ passa il turno al giocatore successivo senza segnare punti (anche dal tastierino); dal menu puoi anche **invertire l'ordine di tiro** di tutta la partita.
+- **Turno sempre pronto, nessuna scheda**: sotto i due punteggi c'è un tastierino fisso (dock) con i tasti 0–9, ⌫, ✓, i tasti rapidi (180, 140, 100, 60, 26, 0), il turno attuale e il punteggio digitato con l'anteprima ("Restano 61", "BUST", "CHECKOUT!"). Non si apre nessuna finestra: i totali dei giocatori restano sempre visibili sopra mentre digiti e il turno passa da solo al giocatore successivo dopo la conferma.
+- **Chiusura consigliata**: quando restano 2–170 punti, la scheda del giocatore di turno e il dock mostrano la combinazione suggerita (es. 141 → T20 T19 D12, 50 → BULL). Se il numero non è chiudibile in 3 frecce compare un avviso.
+- **Inverti turno**: il pulsante ⇄ nel dock passa il turno al giocatore successivo senza segnare punti; dal menu puoi anche **invertire l'ordine di tiro** di tutta la partita.
 - **Ultimi punteggi per giocatore**: sotto il punteggio di ogni giocatore c'è la sua colonna con gli ultimi turni (punteggio e punti rimasti), così si vede a colpo d'occhio chi ha fatto cosa.
-- **Layout desktop**: su computer i punteggi diventano giganti (fino a ~110 px), le due colonne sono affiancate e il tastierino è più ampio; su mobile resta tutto compatto.
-- **Undo / redo**: le frecce ↶ e ↷ in basso tornano indietro o avanti di un turno (o di una qualunque azione: cambio turno, aggiunta giocatore, ordine, rivincita). La freccia ↶ è anche nell'intestazione del tastierino, per annullare l'ultimo turno senza chiuderlo. Lo storico copre gli ultimi 80 passi.
+- **Layout desktop**: su computer i punteggi diventano giganti (fino a ~96 px) affiancati, le colonne degli ultimi turni stanno sotto ciascun giocatore e il dock si dispone su due colonne (display e tasti rapidi a sinistra, tastierino a destra) così resta spazio per lo storico; su mobile il dock è impilato e si compatta sugli schermi bassi.
+- **Undo / redo**: le frecce ↶ e ↷ nel dock tornano indietro o avanti di un turno (o di una qualunque azione: cambio turno, aggiunta giocatore, ordine, rivincita). Lo storico copre gli ultimi 80 passi.
 - **Average**: media a 3 frecce e a 1 freccia per ogni giocatore, aggiornata a ogni turno (i bust contano 0 punti su 3 frecce lanciate).
 - **Statistiche**: turni, frecciate lanciate, leg/set vinti e distribuzione dei punteggi per fasce (180, 160–179, 140–159, 120–139, 100–119, 80–99, 60–79, 0–59).
 - **Stampa / PDF**: dalla schermata statistiche o dal menu, con riepilogo e fasce per tutti i giocatori.
