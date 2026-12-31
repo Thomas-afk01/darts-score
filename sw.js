@@ -1,5 +1,5 @@
 /* Service worker di Freccette — Segnapunti: app shell offline con network-first sulla navigazione. */
-const CACHE = 'darts-score-v1';
+const CACHE = 'darts-score-v2';
 const ASSETS = [
   './',
   './index.html',

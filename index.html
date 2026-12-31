@@ -85,8 +85,7 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
 .meta-strip{display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:12px 14px 2px}
 .meta-pill{font-size:12.5px; font-weight:600; padding:4px 10px; border-radius:999px; background:var(--surface); border:1px solid var(--line); white-space:nowrap}
 .meta-pill.live{color:var(--gold); border-color:rgba(255,203,71,.45)}
-.cards{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; padding:12px 14px 4px}
-.cards.one{grid-template-columns:1fr}
+.cards{display:grid; grid-template-columns:repeat(var(--cols, 2), minmax(0,1fr)); gap:10px; padding:12px 14px 4px; align-items:start}
 .pcard{position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; background:linear-gradient(180deg, var(--surface2), var(--surface)); border:1px solid var(--line); border-radius:var(--radius); padding:12px 10px 11px; min-width:0}
 .pcard.active{border-color:rgba(56,208,122,.75); box-shadow:0 0 0 1px rgba(56,208,122,.35), 0 8px 26px rgba(56,208,122,.12)}
 .pcard.winner{border-color:rgba(255,203,71,.75); box-shadow:0 0 0 1px rgba(255,203,71,.4)}
@@ -97,21 +96,22 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
 .pc-sub{font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums}
 .pc-avg{font-size:12px; color:var(--muted); margin-top:4px; font-variant-numeric:tabular-nums; white-space:nowrap}
 .pcard.active .pc-avg{color:var(--green); font-weight:700}
-.turnrow{display:flex; justify-content:center; padding:8px 14px 0}
+.pc-chk{font-size:11.5px; font-weight:700; color:var(--gold); margin-top:4px; text-align:center; font-variant-numeric:tabular-nums; line-height:1.3}
+.turnrow{display:flex; justify-content:center; padding:12px 14px 0}
 .pillbtn{min-height:44px; padding:0 18px; border-radius:999px; background:var(--surface2); border:1px solid var(--line); font-size:14px; font-weight:700}
 .pillbtn:active{background:var(--surface3)}
 .banner{margin:10px 14px 0; padding:12px 14px; border-radius:14px; text-align:center; font-weight:700; font-size:14.5px; background:rgba(255,203,71,.13); border:1px solid rgba(255,203,71,.5); color:var(--gold)}
-.loghead{padding:16px 22px 6px; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:700}
-.log{display:grid; gap:6px; padding:0 14px 122px}
-.lrow{display:grid; grid-template-columns:34px 1fr auto auto; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:9px 12px; font-size:13.5px; font-variant-numeric:tabular-nums}
-.lrow .ln{color:var(--muted); font-size:12px}
-.lrow .lname{font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.lrow .lval{font-weight:800; font-size:16px; min-width:44px; text-align:right}
-.lrow .lrem{color:var(--muted); font-size:12.5px; white-space:nowrap; min-width:78px; text-align:right}
-.lrow.bust .lval{color:var(--red)}
-.lrow.leg .lval{color:var(--gold)}
-.lrow.switchrow{grid-template-columns:34px 1fr; color:var(--muted); font-size:12.5px}
-.logempty{margin:0 14px; padding:24px 16px; text-align:center; border:1px dashed var(--line); border-radius:14px; color:var(--muted); font-size:14px}
+.hist-head{padding:16px 24px 6px; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:700}
+.hist{display:grid; grid-template-columns:repeat(var(--cols, 2), minmax(0,1fr)); gap:10px; padding:0 14px calc(122px + var(--safe-b)); align-items:start}
+.hcol{display:flex; flex-direction:column; gap:5px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:9px 9px 10px; min-width:0}
+.hcol-head{font-size:11px; font-weight:700; color:var(--gold); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 2px 2px}
+.hrow{display:flex; justify-content:space-between; align-items:center; gap:6px; background:#0b1628; border:1px solid var(--line); border-radius:10px; padding:6px 9px; font-size:13px; font-variant-numeric:tabular-nums; min-width:0}
+.hrow .hv{font-weight:800; font-size:15px; white-space:nowrap}
+.hrow .hr{color:var(--muted); font-size:11.5px; white-space:nowrap; text-align:right}
+.hrow.bust .hv{color:var(--red)}
+.hrow.leg{color:var(--gold); font-weight:700; justify-content:center}
+.hrow.sw{color:var(--muted); font-size:11.5px; justify-content:center}
+.hrow.empty{color:var(--muted); font-size:11.5px; justify-content:center}
 
 /* ---------- buttons / bottom bar ---------- */
 .bottombar{position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; justify-content:center; padding:10px 14px calc(10px + var(--safe-b)); background:linear-gradient(to top, rgba(11,22,40,.99) 45%, rgba(11,22,40,0)); pointer-events:none}
@@ -127,9 +127,11 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
 .sheet-wrap{position:fixed; left:0; right:0; top:var(--vv-top, 0px); height:var(--vvh, 100dvh); z-index:40; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; overscroll-behavior:contain}
 .backdrop{position:absolute; inset:0; background:rgba(3,8,18,.68)}
 .sheet{position:relative; z-index:1; display:flex; flex-direction:column; width:100%; max-width:640px; max-height:93%; background:#101d35; border-top:1px solid var(--line); border-radius:22px 22px 0 0; box-shadow:0 -18px 50px rgba(0,0,0,.55); animation:up .2s ease}
-@keyframes up{from{transform:translateY(26px); opacity:.5} to{transform:none; opacity:1}}
+@keyframes up{from{transform:translateY(26px)} to{transform:none}}
 .sheet-head{display:flex; align-items:center; gap:8px; padding:12px 12px 6px 18px; flex:none}
 .sheet-head h2{flex:1; margin:0; font-size:19px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.sheet-head.tight{gap:4px; padding-left:8px}
+.sheet-head.tight .iconbtn{width:40px; height:40px; font-size:22px}
 .sheet-body{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:4px 16px calc(16px + var(--safe-b)); scroll-padding-bottom:80px}
 .sheet-foot{flex:none; display:flex; gap:10px; padding:10px 16px calc(12px + var(--safe-b)); border-top:1px solid var(--line); background:#101d35}
 .sheet-foot.col{flex-direction:column; align-items:stretch; gap:10px}
@@ -171,11 +173,17 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
 .entry-body{display:flex; flex-direction:column; gap:8px; padding-top:2px}
 .ed-rem{text-align:center; color:var(--muted); font-size:14px}
 .ed-rem b{color:var(--text); font-size:18px; font-variant-numeric:tabular-nums}
+.ed-chk{display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px; text-align:center; font-size:15px; font-weight:700; color:var(--gold); font-variant-numeric:tabular-nums; margin-top:-2px}
+.ed-chk.none{color:var(--muted); font-weight:600; font-size:13.5px}
+.skipturn{align-self:center; margin-top:4px; min-height:42px; font-size:13.5px; padding:0 16px}
 .ed-display{text-align:center; font-size:clamp(46px,15vw,64px); font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:.02em; line-height:1.05; min-height:1.1em}
 .ed-display.empty{color:var(--muted); opacity:.5}
 .ed-prev{text-align:center; font-size:14px; font-weight:700; color:var(--muted); min-height:1.3em}
 .ed-prev.bad{color:var(--red)}
 .ed-prev.good{color:var(--gold)}
+.tk{display:inline-block; padding:1px 7px; border-radius:8px; background:rgba(255,203,71,.14); border:1px solid rgba(255,203,71,.45); color:var(--gold); font-weight:800; letter-spacing:.02em; font-variant-numeric:tabular-nums}
+.pc-chk .tk{font-size:.95em; padding:0 5px}
+.ed-chk .tk{font-size:1em}
 .qchips{display:grid; grid-template-columns:repeat(6, 1fr); gap:6px}
 .qchips .chip{justify-content:center; padding:0; min-height:40px; font-size:13px}
 .keypad{display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:2px}
@@ -214,8 +222,69 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
 /* toast */
 #toast{position:fixed; left:50%; bottom:calc(96px + var(--safe-b)); transform:translate(-50%, 14px); z-index:60; max-width:calc(100vw - 40px); padding:11px 18px; border-radius:999px; background:#f4efe4; color:#0b1628; font-weight:800; font-size:14.5px; text-align:center; opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease; box-shadow:0 8px 28px rgba(0,0,0,.4)}
 #toast.show{opacity:1; transform:translate(-50%, 0)}
+body.sheet-open #toast{bottom:auto; top:calc(10px + env(safe-area-inset-top, 0px)); transform:translate(-50%, -14px)}
+body.sheet-open #toast.show{transform:translate(-50%, 0)}
 #toast.bad{background:var(--red); color:#fff}
 #toast.good{background:var(--gold); color:#1b1930}
+
+/* ---------- desktop / web: punteggi molto più grandi ---------- */
+@media (min-width: 760px){
+  #app{max-width:1080px}
+  .hero{padding:36px 24px 8px}
+  .hero h1{font-size:46px}
+  .hero-sub{font-size:17px; max-width:60ch}
+  .list{grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px; padding:16px 20px 10px}
+  .game-card{padding:20px 22px}
+  .gc-title{font-size:20px}
+  .gc-lead .nm{font-size:22px}
+  .gc-lead .pts{font-size:52px}
+  .gc-meta{font-size:14px}
+  .gc-tag{font-size:14px; padding:4px 12px}
+  .topbar{padding:10px 16px}
+  .topbar h1{font-size:22px}
+  .iconbtn{width:52px; height:52px; font-size:28px}
+  .meta-pill{font-size:14px; padding:6px 14px}
+  .cards, .hist{grid-template-columns:repeat(var(--cols-d, 2), minmax(0,1fr)); gap:14px; padding-left:20px; padding-right:20px}
+  .cards{padding-top:16px; padding-bottom:6px}
+  .pcard{padding:20px 16px 18px; gap:4px}
+  .pc-name{font-size:19px}
+  .pc-score{font-size:clamp(72px, 9vw, 110px)}
+  .pc-sub{font-size:15px}
+  .pc-avg{font-size:15px}
+  .pc-chk{font-size:16px}
+  .hcol{padding:14px 16px; gap:8px}
+  .hcol-head{font-size:13px}
+  .hrow{font-size:18px; padding:8px 10px}
+  .hrow .hr{font-size:14px}
+  .hist-head{padding:22px 28px 8px; font-size:12px}
+  .hist{padding-bottom:calc(132px + var(--safe-b))}
+  .turnrow{padding:12px 20px 0}
+  .meta-strip{padding:14px 20px 2px; gap:8px}
+  .sheet-head{padding:14px 14px 8px 22px}
+  .sheet-body{padding:6px 22px 22px}
+  .sheet-foot{padding:12px 22px calc(16px + var(--safe-b))}
+  .tblock{padding:16px 18px 18px}
+  .winner-trophy{font-size:64px}
+  .winner-name{font-size:30px}
+  #toast{font-size:16px; padding:13px 22px}
+  .pillbtn{min-height:48px; font-size:16px; padding:0 24px}
+  .banner{margin:12px 20px 0; font-size:16px; padding:14px 16px}
+  .bottombar .inner{max-width:1040px}
+  .btn{min-height:60px; font-size:19px}
+  .ubtn{width:60px; min-height:60px; font-size:26px}
+  .sheet{max-width:760px}
+  .sheet-head h2{font-size:22px}
+  .ed-rem{font-size:16px}
+  .ed-rem b{font-size:24px}
+  .ed-chk{font-size:18px}
+  .ed-display{font-size:84px}
+  .ed-prev{font-size:16px}
+  .key{min-height:70px; font-size:30px}
+  .key.fn{font-size:24px}
+  .qchips .chip{min-height:46px; font-size:15px}
+  .menu-item{font-size:18px; padding:18px 16px}
+  .frow label{font-size:16px; width:120px}
+}
 
 /* print */
 .print-sheet{display:none}
@@ -401,6 +470,88 @@ function doRedo(g) {
   return true;
 }
 
+const CHECKOUT_DO = {
+  2:'D1',3:'1 D1',4:'D2',5:'1 D2',6:'D3',7:'3 D2',8:'D4',9:'1 D4',10:'D5',11:'3 D4',
+  12:'D6',13:'5 D4',14:'D7',15:'7 D4',16:'D8',17:'1 D8',18:'D9',19:'3 D8',20:'D10',21:'5 D8',
+  22:'D11',23:'7 D8',24:'D12',25:'9 D8',26:'D13',27:'11 D8',28:'D14',29:'13 D8',30:'D15',31:'15 D8',
+  32:'D16',33:'1 D16',34:'D17',35:'3 D16',36:'D18',37:'5 D16',38:'D19',39:'7 D16',40:'D20',41:'9 D16',
+  42:'10 D16',43:'11 D16',44:'12 D16',45:'13 D16',46:'6 D20',47:'15 D16',48:'16 D16',49:'17 D16',50:'BULL',51:'19 D16',
+  52:'20 D16',53:'13 D20',54:'14 D20',55:'15 D20',56:'16 D20',57:'17 D20',58:'18 D20',59:'19 D20',60:'20 D20',61:'T15 D8',
+  62:'T10 D16',63:'T13 D12',64:'T16 D8',65:'T19 D4',66:'T10 D18',67:'T17 D8',68:'T20 D4',69:'T19 D6',70:'T18 D8',71:'T13 D16',
+  72:'T16 D12',73:'T19 D8',74:'T14 D16',75:'T17 D12',76:'T20 D8',77:'T19 D10',78:'T18 D12',79:'T19 D11',80:'T20 D10',81:'T19 D12',
+  82:'BULL D16',83:'T17 D16',84:'T20 D12',85:'T15 D20',86:'T18 D16',87:'T17 D18',88:'T16 D20',89:'T19 D16',90:'T20 D15',91:'T17 D20',
+  92:'T20 D16',93:'T19 D18',94:'T18 D20',95:'T19 D19',96:'T20 D18',97:'T19 D20',98:'T20 D19',99:'T19 10 D16',100:'T20 D20',101:'T20 1 D20',
+  102:'T20 10 D16',103:'T20 3 D20',104:'T18 10 D20',105:'T20 13 D16',106:'T20 14 D16',107:'T19 10 D20',108:'T20 16 D16',109:'T19 12 D20',110:'T20 BULL',111:'T20 19 D16',
+  112:'T20 12 D20',113:'T20 13 D20',114:'T20 14 D20',115:'T20 15 D20',116:'T20 16 D20',117:'T20 17 D20',118:'T20 18 D20',119:'T20 19 D20',120:'T20 20 D20',121:'T20 T11 D14',
+  122:'T18 T20 D4',123:'T19 T16 D9',124:'T20 T16 D8',125:'T20 T17 D7',126:'T19 T19 D6',127:'T20 T17 D8',128:'T18 T18 D10',129:'T20 T19 D6',130:'T20 T20 D5',131:'T20 T19 D7',
+  132:'T20 T20 D6',133:'T20 T19 D8',134:'T20 T20 D7',135:'T20 T19 D9',136:'T20 T20 D8',137:'T20 T19 D10',138:'T20 T20 D9',139:'T20 T19 D11',140:'T20 T20 D10',141:'T20 T19 D12',
+  142:'T20 T20 D11',143:'T20 T19 D13',144:'T20 T20 D12',145:'T20 T19 D14',146:'T20 T20 D13',147:'T20 T19 D15',148:'T20 T20 D14',149:'T20 T19 D16',150:'T20 T20 D15',151:'T20 T19 D17',
+  152:'T20 T20 D16',153:'T20 T19 D18',154:'T20 T20 D17',155:'T20 T19 D19',156:'T20 T20 D18',157:'T20 T19 D20',158:'T20 T20 D19',160:'T20 T20 D20',161:'T20 T17 BULL',164:'T20 T18 BULL',
+  167:'T20 T19 BULL',170:'T20 T20 BULL'
+};
+
+/* ---------- suggerimenti di chiusura (checkout) ---------- */
+const DART_PREFS = (() => {
+  const a = [];
+  for (let n = 20; n >= 1; n--) a.push({ v: n * 3, l: 'T' + n });
+  a.push({ v: 50, l: 'BULL' }, { v: 25, l: '25' });
+  for (let n = 20; n >= 1; n--) a.push({ v: n, l: String(n) });
+  for (let n = 20; n >= 1; n--) a.push({ v: n * 2, l: 'D' + n });
+  return a;
+})();
+const ONE_DART = (() => {
+  const m = new Map();
+  for (let n = 1; n <= 20; n++) m.set(n, String(n));
+  m.set(25, '25'); m.set(50, 'BULL');
+  for (let n = 1; n <= 20; n++) if (!m.has(n * 3)) m.set(n * 3, 'T' + n);
+  for (let n = 1; n <= 20; n++) if (!m.has(n * 2)) m.set(n * 2, 'D' + n);
+  return m;
+})();
+const straightCache = new Map();
+function straightRoute(rem) {
+  if (rem <= 0) return null;
+  if (ONE_DART.has(rem)) return [ONE_DART.get(rem)];
+  if (straightCache.has(rem)) return straightCache.get(rem);
+  let res = null;
+  for (const d of DART_PREFS) {
+    const rest = rem - d.v;
+    if (rest > 0 && ONE_DART.has(rest)) { res = [d.l, ONE_DART.get(rest)]; break; }
+  }
+  if (!res) {
+    outer:
+    for (const d of DART_PREFS) {
+      const rest = rem - d.v;
+      if (rest <= 0) continue;
+      for (const e of DART_PREFS) {
+        const r2 = rest - e.v;
+        if (r2 > 0 && ONE_DART.has(r2)) { res = [d.l, e.l, ONE_DART.get(r2)]; break outer; }
+      }
+    }
+  }
+  straightCache.set(rem, res);
+  return res;
+}
+function checkoutRoute(rem, doubleOut) {
+  if (rem == null || rem <= 0) return null;
+  if (doubleOut) {
+    const r = rem <= 170 ? CHECKOUT_DO[rem] : null;
+    return r ? r.split(' ') : null;
+  }
+  return rem <= 180 ? straightRoute(rem) : null;
+}
+function checkoutNote(rem, doubleOut) {
+  if (rem == null) return '';
+  if (doubleOut) {
+    if (rem >= 2 && rem <= 170 && !CHECKOUT_DO[rem]) return 'Nessuna chiusura in 3 frecce — prepara il turno';
+    return '';
+  }
+  if (rem >= 2 && rem <= 180 && !straightRoute(rem)) return 'Nessuna chiusura in 3 frecce — prepara il turno';
+  return '';
+}
+function checkoutTokens(route) {
+  return route.map(t => `<span class="tk">${t}</span>`).join(' ');
+}
+
 /* ---------- azioni di gioco ---------- */
 function startNewLegScores(g) {
   for (const p of g.players) g.score[p.id] = g.config.start;
@@ -580,48 +731,47 @@ function homeHTML() {
     </footer>
     <div class="bottombar"><div class="inner"><button class="btn" data-action="new-game">＋ Nuova partita</button></div></div>`;
 }
+function gridCols(g) {
+  const n = g.players.length;
+  return { m: n <= 1 ? 1 : 2, d: n <= 1 ? 1 : Math.min(n, 4) };
+}
+function gridStyle(g) { const c = gridCols(g); return `--cols:${c.m};--cols-d:${c.d}`; }
 function playerCardHTML(g, p) {
   const st = g.stats[p.id];
   const active = !g.finished && p.id === g.currentId;
   const won = g.winnerId === p.id;
   const sub = `${g.config.sets > 0 ? 'Set ' + (g.setsWon[p.id] || 0) + ' · ' : ''}Leg ${g.legsWon[p.id] || 0}`;
+  const chk = active ? checkoutRoute(g.score[p.id], g.config.doubleOut) : null;
+  const chkHtml = chk ? `<div class="pc-chk">💡 Chiudi con ${checkoutTokens(chk)}</div>` : '';
   return `<div class="pcard ${active ? 'active' : ''} ${won ? 'winner' : ''}">
     <div class="pc-name">${esc(p.name)}${won ? ' 🏆' : ''}</div>
     <div class="pc-score">${fmt(g.score[p.id])}</div>
     <div class="pc-sub">${sub}</div>
     <div class="pc-avg">${active ? '🎯 Al tiro · ' : ''}Avg ${fmtAvg(avg3(st))}</div>
+    ${chkHtml}
   </div>`;
 }
-function logHTML(g) {
-  const rows = g.log.slice(-40).reverse().map(e => {
-    if (e.t === 'switch') {
-      return `<div class="lrow switchrow"><span class="ln">#${e.n}</span><span>⇄ turno a ${esc(nameOf(g, e.pid))}</span></div>`;
-    }
-    const nm = esc(nameOf(g, e.pid));
-    let remTxt;
-    if (e.matchWon) remTxt = '🏆 match';
-    else if (e.legWon) remTxt = '🎯 leg';
-    else remTxt = 'resta ' + fmt(e.rem);
-    return `<div class="lrow ${e.bust ? 'bust' : ''} ${e.legWon ? 'leg' : ''}">
-      <span class="ln">#${e.n}</span>
-      <span class="lname">${nm}</span>
-      <span class="lval">${e.bust ? 'BUST' : fmt(e.v)}</span>
-      <span class="lrem">${remTxt}</span>
-    </div>`;
+function histHTML(g) {
+  const cols = g.players.map(p => {
+    const turns = g.log.filter(e => e.pid === p.id && (e.t === 'turn' || e.t === 'switch')).slice(-12).reverse();
+    const rows = turns.length
+      ? turns.map(e => {
+          if (e.t === 'switch') return '<div class="hrow sw">⇄ turno</div>';
+          if (e.legWon) return `<div class="hrow leg">${e.matchWon ? '🏆 match' : (e.setWon ? '🏆 set' : '🎯 leg')} · ${fmt(e.v)}</div>`;
+          return `<div class="hrow ${e.bust ? 'bust' : ''}"><span class="hv">${e.bust ? 'BUST' : fmt(e.v)}</span><span class="hr">resta ${fmt(e.rem)}</span></div>`;
+        }).join('')
+      : '<div class="hrow empty">Nessun turno</div>';
+    return `<div class="hcol"><div class="hcol-head">${esc(p.name)}</div>${rows}</div>`;
   }).join('');
-  if (!rows) return `<div class="loghead">Ultimi turni</div><div class="logempty">Nessun turno ancora.<br>Tocca <b>Inserisci punteggio</b> per segnare le prime 3 frecce.</div>`;
-  return `<div class="loghead">Ultimi turni</div><section class="log">${rows}</section>`;
+  return `<div class="hist-head">Ultimi punteggi</div><section class="hist" style="${gridStyle(g)}">${cols}</section>`;
 }
 function gameHTML() {
   const g = curGame();
   if (!g) return '';
+  const gs = gridStyle(g);
   const cards = g.players.map(p => playerCardHTML(g, p)).join('');
   const meta = configSummary(g).map((x, i) => `<span class="meta-pill ${i === 0 ? 'live' : ''}">${esc(x)}</span>`).join('') +
     `<span class="meta-pill live">${g.config.sets > 0 ? 'Set ' + g.setNo + ' · ' : ''}Leg ${g.legNo}</span>`;
-  let banner = '';
-  if (g.finished && g.winnerId) {
-    banner = `<div class="banner">🏆 ${esc(nameOf(g, g.winnerId))} vince il match</div>`;
-  }
   const bar = g.finished
     ? `<button class="ubtn" data-action="undo" aria-label="Indietro di un turno" ${g.history.length ? '' : 'disabled'}>↶</button>
        <button class="btn" data-action="open-stats">📊 Statistiche</button>
@@ -636,10 +786,10 @@ function gameHTML() {
       <button class="iconbtn" data-action="menu" aria-label="Menu partita">⋯</button>
     </header>
     <div class="meta-strip">${meta}</div>
-    ${banner}
-    <section class="cards ${g.players.length === 1 ? 'one' : ''}">${cards}</section>
+    ${g.finished && g.winnerId ? `<div class="banner">🏆 ${esc(nameOf(g, g.winnerId))} vince il match</div>` : ''}
+    <section class="cards" style="${gs}">${cards}</section>
     ${g.finished ? '' : `<div class="turnrow"><button class="pillbtn" data-action="switch-turn">⇄ Inverti turno</button></div>`}
-    ${logHTML(g)}
+    ${histHTML(g)}
     <div class="bottombar"><div class="inner">${bar}</div></div>`;
 }
 
@@ -710,13 +860,20 @@ function entrySheet() {
   if (!g) return '';
   const p = pById(g, g.currentId);
   const rem = g.score[g.currentId];
+  const chk = checkoutRoute(rem, g.config.doubleOut);
+  const chkNote = checkoutNote(rem, g.config.doubleOut);
+  const chkHtml = chk
+    ? `<div class="ed-chk">💡 Chiudi con ${checkoutTokens(chk)}</div>`
+    : (chkNote ? `<div class="ed-chk none">${chkNote}</div>` : '');
   return sheetWrap(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Inserisci punteggio">
     <div class="sheet-head">
+      <button class="iconbtn" data-action="entry-undo" aria-label="Torna indietro di un turno" ${g.history.length ? '' : 'disabled'}>↶</button>
       <h2>Turno di ${esc(p.name)}</h2>
       <button class="iconbtn" data-action="close-sheet" aria-label="Chiudi">✕</button>
     </div>
     <div class="sheet-body entry-body">
       <div class="ed-rem">Restano <b>${fmt(rem)}</b></div>
+      ${chkHtml}
       <div class="ed-display ${ui.entry === '' ? 'empty' : ''}" id="edDisplay">${ui.entry === '' ? '—' : esc(ui.entry)}</div>
       <div class="ed-prev" id="edPrev">Totale delle 3 frecce (0–180)</div>
       <div class="qchips">
@@ -728,6 +885,7 @@ function entrySheet() {
         <button class="key" data-action="entry-digit" data-val="0">0</button>
         <button class="key go" id="edGo" data-action="entry-confirm" aria-label="Conferma punteggio">✓</button>
       </div>
+      <button class="pillbtn skipturn" data-action="switch-turn">⇄ Inverti turno</button>
     </div>
   </div>`);
 }
@@ -888,6 +1046,7 @@ function render(keepScroll) {
   if (ui.view === 'game' && !curGame()) { ui.view = 'home'; ui.gameId = null; }
   const app = document.getElementById('app');
   app.innerHTML = (ui.view === 'game' ? gameHTML() : homeHTML()) + sheetHTML();
+  document.body.classList.toggle('sheet-open', !!ui.sheet);
   window.scrollTo(0, keepScroll ? y : 0);
   afterRender();
 }
@@ -955,7 +1114,7 @@ function createGame() {
   });
   state.games.push(g);
   save();
-  ui.gameId = g.id; ui.view = 'game'; ui.sheet = null; ui.entry = ''; ui.newGame = null;
+  ui.gameId = g.id; ui.view = 'game'; ui.sheet = 'entry'; ui.entry = ''; ui.newGame = null;
   render();
 }
 function exportData() {
@@ -1092,8 +1251,24 @@ document.addEventListener('click', e => {
         } else if (res.legWon) {
           sndWin();
           toast(`🎯 Leg a ${nameOf(g, res.pid)}`, 'good');
-        } else { sndTurn(); }
-        ui.sheet = null;
+        } else {
+          sndTurn();
+          toast(`${nameOf(g, res.pid)}: ${fmt(res.v)} · restano ${fmt(res.rem)}`);
+        }
+        ui.entry = '';
+        /* il tastierino resta aperto e passa da solo al giocatore successivo */
+        ui.sheet = 'entry';
+        render(true);
+      }
+      break;
+    }
+    case 'entry-undo': {
+      if (!g) break;
+      if (doUndo(g)) {
+        save();
+        ui.entry = '';
+        ui.sheet = g.finished ? 'winner' : 'entry';
+        toast('↶ Turno annullato');
         render(true);
       }
       break;
@@ -1101,6 +1276,7 @@ document.addEventListener('click', e => {
     case 'switch-turn':
       if (!g || g.finished) break;
       switchTurn(g);
+      ui.entry = '';
       toast('⇄ Turno a ' + nameOf(g, g.currentId));
       render(true);
       break;
