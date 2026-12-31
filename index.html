@@ -82,28 +82,26 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
 .iconbtn:active{background:var(--surface)}
 
 /* ---------- game ---------- */
-.meta-strip{display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:12px 14px 2px}
-.meta-pill{font-size:12.5px; font-weight:600; padding:4px 10px; border-radius:999px; background:var(--surface); border:1px solid var(--line); white-space:nowrap}
+body.playing{overflow:hidden}
+#app.playing{height:100vh; height:100dvh; overflow:hidden}
+.game{display:flex; flex-direction:column; height:100%; min-height:0}
+.meta-strip{display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:8px 14px 2px; flex:none}
+.meta-pill{font-size:12px; font-weight:600; padding:3px 9px; border-radius:999px; background:var(--surface); border:1px solid var(--line); white-space:nowrap}
 .meta-pill.live{color:var(--gold); border-color:rgba(255,203,71,.45)}
-.cards{display:grid; grid-template-columns:repeat(var(--cols, 2), minmax(0,1fr)); gap:10px; padding:12px 14px 4px; align-items:start}
-.pcard{position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; background:linear-gradient(180deg, var(--surface2), var(--surface)); border:1px solid var(--line); border-radius:var(--radius); padding:12px 10px 11px; min-width:0}
+.cards{display:grid; grid-template-columns:repeat(var(--cols, 2), minmax(0,1fr)); gap:10px; padding:8px 14px 6px; align-items:stretch; flex:none}
+.pcard{position:relative; display:flex; flex-direction:column; align-items:center; gap:1px; background:linear-gradient(180deg, var(--surface2), var(--surface)); border:1px solid var(--line); border-radius:16px; padding:9px 10px 9px; min-width:0}
 .pcard.active{border-color:rgba(56,208,122,.75); box-shadow:0 0 0 1px rgba(56,208,122,.35), 0 8px 26px rgba(56,208,122,.12)}
 .pcard.winner{border-color:rgba(255,203,71,.75); box-shadow:0 0 0 1px rgba(255,203,71,.4)}
 .pc-name{font-size:13.5px; font-weight:700; color:var(--muted); max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .pcard.active .pc-name{color:var(--green)}
 .pcard.winner .pc-name{color:var(--gold)}
-.pc-score{font-size:clamp(34px,11vw,46px); font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.02em; line-height:1.05; margin:2px 0}
-.pc-sub{font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums}
-.pc-avg{font-size:12px; color:var(--muted); margin-top:4px; font-variant-numeric:tabular-nums; white-space:nowrap}
-.pcard.active .pc-avg{color:var(--green); font-weight:700}
-.pc-chk{font-size:11.5px; font-weight:700; color:var(--gold); margin-top:4px; text-align:center; font-variant-numeric:tabular-nums; line-height:1.3}
-.turnrow{display:flex; justify-content:center; padding:12px 14px 0}
-.pillbtn{min-height:44px; padding:0 18px; border-radius:999px; background:var(--surface2); border:1px solid var(--line); font-size:14px; font-weight:700}
-.pillbtn:active{background:var(--surface3)}
-.banner{margin:10px 14px 0; padding:12px 14px; border-radius:14px; text-align:center; font-weight:700; font-size:14.5px; background:rgba(255,203,71,.13); border:1px solid rgba(255,203,71,.5); color:var(--gold)}
-.hist-head{padding:16px 24px 6px; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:700}
-.hist{display:grid; grid-template-columns:repeat(var(--cols, 2), minmax(0,1fr)); gap:10px; padding:0 14px calc(122px + var(--safe-b)); align-items:start}
-.hcol{display:flex; flex-direction:column; gap:5px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:9px 9px 10px; min-width:0}
+.pc-score{font-size:clamp(34px, 6.2dvh, 48px); font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.02em; line-height:1.05; margin:1px 0}
+.pc-sub{font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis}
+.pc-chk{font-size:11.5px; font-weight:700; color:var(--gold); margin-top:2px; text-align:center; font-variant-numeric:tabular-nums; line-height:1.3}
+.gmid{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding-bottom:4px}
+.hist-head{padding:8px 24px 5px; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:700}
+.hist{display:grid; grid-template-columns:repeat(var(--cols, 2), minmax(0,1fr)); gap:10px; padding:0 14px 8px; align-items:start}
+.hcol{display:flex; flex-direction:column; gap:5px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:8px 8px 9px; min-width:0}
 .hcol-head{font-size:11px; font-weight:700; color:var(--gold); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 2px 2px}
 .hrow{display:flex; justify-content:space-between; align-items:center; gap:6px; background:#0b1628; border:1px solid var(--line); border-radius:10px; padding:6px 9px; font-size:13px; font-variant-numeric:tabular-nums; min-width:0}
 .hrow .hv{font-weight:800; font-size:15px; white-space:nowrap}
@@ -112,6 +110,36 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
 .hrow.leg{color:var(--gold); font-weight:700; justify-content:center}
 .hrow.sw{color:var(--muted); font-size:11.5px; justify-content:center}
 .hrow.empty{color:var(--muted); font-size:11.5px; justify-content:center}
+
+/* dock sempre visibile: inserimento punteggio sotto i due punteggi */
+.dock{flex:none; background:#101d35; border-top:1px solid var(--line); border-radius:20px 20px 0 0; box-shadow:0 -14px 34px rgba(0,0,0,.42); padding:8px 12px calc(8px + var(--safe-b))}
+.dock-in{width:100%; max-width:760px; margin:0 auto; display:flex; flex-direction:column; gap:6px}
+.dock-head{display:flex; align-items:center; gap:8px}
+.ubtn.sm{width:44px; min-height:44px; border-radius:13px; font-size:21px}
+.dock-who{flex:1; min-width:0; display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:0 4px}
+.dw-name{font-weight:800; font-size:16px; color:var(--green); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.dw-rem{font-size:12.5px; color:var(--muted); white-space:nowrap}
+.dw-rem b{color:var(--text); font-size:19px; font-variant-numeric:tabular-nums}
+.dock-mid{display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:54px; padding:0 2px}
+.dm-chk{flex:1; min-width:0; font-size:12px; color:var(--muted); font-weight:600; line-height:1.35}
+.dm-chk .tk{font-size:12px; padding:1px 6px}
+.dm-none{color:var(--muted)}
+.dm-val{flex:none; text-align:right}
+.dock .ed-display{font-size:clamp(34px, 6dvh, 46px); font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:.02em; line-height:1; min-width:1.5em; text-align:right}
+.dock .ed-display.blank{color:var(--muted); opacity:.5}
+.dock .ed-prev{font-size:12px; font-weight:700; color:var(--muted); white-space:nowrap; margin-top:2px; min-height:1.2em}
+.dock .ed-prev.bad{color:var(--red)}
+.dock .ed-prev.good{color:var(--gold)}
+.dock .qchips{margin-top:0}
+.dock .keypad{margin-top:0; gap:7px}
+.dock .key{min-height:clamp(44px, 6.6dvh, 58px); font-size:clamp(20px, 3.4dvh, 26px); border-radius:13px}
+.dock .key.fn{font-size:20px}
+.dock .key.go{font-size:26px}
+.dock.result{gap:10px; padding-top:14px; padding-bottom:calc(14px + var(--safe-b))}
+.res-title{text-align:center; font-size:19px; font-weight:700}
+.res-title b{color:var(--gold); font-size:23px}
+.res-sub{text-align:center; color:var(--muted); font-size:13px}
+.res-actions{display:flex; gap:10px; width:100%; max-width:620px; margin:2px auto 0}
 
 /* ---------- buttons / bottom bar ---------- */
 .bottombar{position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; justify-content:center; padding:10px 14px calc(10px + var(--safe-b)); background:linear-gradient(to top, rgba(11,22,40,.99) 45%, rgba(11,22,40,0)); pointer-events:none}
@@ -177,7 +205,7 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
 .ed-chk.none{color:var(--muted); font-weight:600; font-size:13.5px}
 .skipturn{align-self:center; margin-top:4px; min-height:42px; font-size:13.5px; padding:0 16px}
 .ed-display{text-align:center; font-size:clamp(46px,15vw,64px); font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:.02em; line-height:1.05; min-height:1.1em}
-.ed-display.empty{color:var(--muted); opacity:.5}
+.ed-display.blank{color:var(--muted); opacity:.5}
 .ed-prev{text-align:center; font-size:14px; font-weight:700; color:var(--muted); min-height:1.3em}
 .ed-prev.bad{color:var(--red)}
 .ed-prev.good{color:var(--gold)}
@@ -220,10 +248,8 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
 .winner-row b{font-size:17px}
 
 /* toast */
-#toast{position:fixed; left:50%; bottom:calc(96px + var(--safe-b)); transform:translate(-50%, 14px); z-index:60; max-width:calc(100vw - 40px); padding:11px 18px; border-radius:999px; background:#f4efe4; color:#0b1628; font-weight:800; font-size:14.5px; text-align:center; opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease; box-shadow:0 8px 28px rgba(0,0,0,.4)}
+#toast{position:fixed; left:50%; top:calc(10px + env(safe-area-inset-top, 0px)); transform:translate(-50%, -14px); z-index:60; max-width:calc(100vw - 40px); padding:11px 18px; border-radius:999px; background:#f4efe4; color:#0b1628; font-weight:800; font-size:14.5px; text-align:center; opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease; box-shadow:0 8px 28px rgba(0,0,0,.4)}
 #toast.show{opacity:1; transform:translate(-50%, 0)}
-body.sheet-open #toast{bottom:auto; top:calc(10px + env(safe-area-inset-top, 0px)); transform:translate(-50%, -14px)}
-body.sheet-open #toast.show{transform:translate(-50%, 0)}
 #toast.bad{background:var(--red); color:#fff}
 #toast.good{background:var(--gold); color:#1b1930}
 
@@ -245,20 +271,40 @@ body.sheet-open #toast.show{transform:translate(-50%, 0)}
   .iconbtn{width:52px; height:52px; font-size:28px}
   .meta-pill{font-size:14px; padding:6px 14px}
   .cards, .hist{grid-template-columns:repeat(var(--cols-d, 2), minmax(0,1fr)); gap:14px; padding-left:20px; padding-right:20px}
-  .cards{padding-top:16px; padding-bottom:6px}
-  .pcard{padding:20px 16px 18px; gap:4px}
+  .cards{padding-top:12px; padding-bottom:8px}
+  .dock{padding:12px 20px calc(12px + var(--safe-b))}
+  .dock-in{gap:8px}
+  .dock:not(.result) .dock-in{display:grid; grid-template-columns:minmax(0,1fr) 380px; grid-template-areas:"head head" "mid keypad" "chips keypad"; column-gap:22px; row-gap:6px; align-items:center; max-width:860px}
+  .dock:not(.result) .dock-head{grid-area:head}
+  .dock:not(.result) .dock-mid{grid-area:mid; min-height:0; flex-direction:column; align-items:flex-start; justify-content:center; gap:0}
+  .dock:not(.result) .dm-val{text-align:left; display:flex; align-items:baseline; gap:8px}
+  .dock:not(.result) .dm-chk{order:2; font-size:13px; margin-top:2px}
+  .dock:not(.result) .qchips{grid-area:chips}
+  .dock:not(.result) .keypad{grid-area:keypad; gap:8px}
+  .dock.result .dock-in{max-width:620px}
+  .dock-who{padding:0 8px}
+  .dw-name{font-size:19px}
+  .dw-rem{font-size:14px}
+  .dw-rem b{font-size:22px}
+  .dock-mid{min-height:62px}
+  .dm-chk{font-size:14px}
+  .dm-chk .tk{font-size:14px}
+  .dock .ed-display{font-size:clamp(44px, 6dvh, 56px)}
+  .dock .ed-prev{font-size:14px}
+  .dock .key{min-height:clamp(46px, 6dvh, 56px); font-size:24px}
+  .dock .key.fn{font-size:22px}
+  .res-title{font-size:22px}
+  .res-title b{font-size:27px}
+  .pcard{padding:12px 16px 12px; gap:3px}
   .pc-name{font-size:19px}
-  .pc-score{font-size:clamp(72px, 9vw, 110px)}
+  .pc-score{font-size:clamp(60px, 11dvh, 96px)}
   .pc-sub{font-size:15px}
-  .pc-avg{font-size:15px}
   .pc-chk{font-size:16px}
   .hcol{padding:14px 16px; gap:8px}
   .hcol-head{font-size:13px}
   .hrow{font-size:18px; padding:8px 10px}
   .hrow .hr{font-size:14px}
   .hist-head{padding:22px 28px 8px; font-size:12px}
-  .hist{padding-bottom:calc(132px + var(--safe-b))}
-  .turnrow{padding:12px 20px 0}
   .meta-strip{padding:14px 20px 2px; gap:8px}
   .sheet-head{padding:14px 14px 8px 22px}
   .sheet-body{padding:6px 22px 22px}
@@ -267,23 +313,42 @@ body.sheet-open #toast.show{transform:translate(-50%, 0)}
   .winner-trophy{font-size:64px}
   .winner-name{font-size:30px}
   #toast{font-size:16px; padding:13px 22px}
-  .pillbtn{min-height:48px; font-size:16px; padding:0 24px}
-  .banner{margin:12px 20px 0; font-size:16px; padding:14px 16px}
   .bottombar .inner{max-width:1040px}
   .btn{min-height:60px; font-size:19px}
   .ubtn{width:60px; min-height:60px; font-size:26px}
   .sheet{max-width:760px}
   .sheet-head h2{font-size:22px}
-  .ed-rem{font-size:16px}
-  .ed-rem b{font-size:24px}
-  .ed-chk{font-size:18px}
-  .ed-display{font-size:84px}
-  .ed-prev{font-size:16px}
-  .key{min-height:70px; font-size:30px}
-  .key.fn{font-size:24px}
   .qchips .chip{min-height:46px; font-size:15px}
   .menu-item{font-size:18px; padding:18px 16px}
   .frow label{font-size:16px; width:120px}
+}
+
+@media (max-height: 700px){
+  .dock{padding-top:4px}
+  .dock .key{min-height:40px; font-size:20px}
+  .dock .key.go{font-size:23px}
+  .dock-mid{min-height:42px}
+  .dock .ed-display{font-size:30px}
+  .dock .qchips .chip{min-height:32px; font-size:12.5px}
+  .pc-score{font-size:clamp(30px, 5.4dvh, 40px)}
+  .pcard{padding:6px 8px 6px}
+  .pc-chk{display:none}
+  .meta-strip{padding-top:4px}
+}
+@media (max-height: 600px){
+  .dock .key{min-height:36px; font-size:18px}
+  .dock .key.go{font-size:21px}
+  .dock-mid{min-height:36px}
+  .dock .ed-display{font-size:26px}
+  .dock .qchips .chip{min-height:28px}
+  .dock .dock-head .ubtn.sm{width:38px; min-height:38px}
+  .pc-score{font-size:28px}
+  .pcard{padding:4px 8px 4px}
+  .pc-name{font-size:12px}
+  .pc-sub{font-size:11px}
+  .meta-pill{font-size:11px; padding:2px 7px}
+  .topbar{padding:4px 8px}
+  .iconbtn{width:38px; height:38px; font-size:22px}
 }
 
 /* print */
@@ -740,14 +805,13 @@ function playerCardHTML(g, p) {
   const st = g.stats[p.id];
   const active = !g.finished && p.id === g.currentId;
   const won = g.winnerId === p.id;
-  const sub = `${g.config.sets > 0 ? 'Set ' + (g.setsWon[p.id] || 0) + ' · ' : ''}Leg ${g.legsWon[p.id] || 0}`;
+  const sub = `${g.config.sets > 0 ? 'Set ' + (g.setsWon[p.id] || 0) + ' · ' : ''}Leg ${g.legsWon[p.id] || 0} · Avg ${fmtAvg(avg3(st))}`;
   const chk = active ? checkoutRoute(g.score[p.id], g.config.doubleOut) : null;
   const chkHtml = chk ? `<div class="pc-chk">💡 Chiudi con ${checkoutTokens(chk)}</div>` : '';
   return `<div class="pcard ${active ? 'active' : ''} ${won ? 'winner' : ''}">
-    <div class="pc-name">${esc(p.name)}${won ? ' 🏆' : ''}</div>
+    <div class="pc-name">${active ? '🎯 ' : ''}${esc(p.name)}${won ? ' 🏆' : ''}</div>
     <div class="pc-score">${fmt(g.score[p.id])}</div>
     <div class="pc-sub">${sub}</div>
-    <div class="pc-avg">${active ? '🎯 Al tiro · ' : ''}Avg ${fmtAvg(avg3(st))}</div>
     ${chkHtml}
   </div>`;
 }
@@ -765,6 +829,60 @@ function histHTML(g) {
   }).join('');
   return `<div class="hist-head">Ultimi punteggi</div><section class="hist" style="${gridStyle(g)}">${cols}</section>`;
 }
+function dockHTML(g) {
+  if (g.finished && g.winnerId) {
+    const w = pById(g, g.winnerId);
+    const how = g.config.sets > 0 ? 'Set vinti: ' + (g.setsWon[w.id] || 0) : 'Leg vinti: ' + (g.legsWon[w.id] || 0);
+    return `<div class="dock result" role="region" aria-label="Fine partita">
+      <div class="dock-in">
+        <div class="res-title">🏆 <b>${esc(w.name)}</b> vince!</div>
+        <div class="res-sub">${how} · ${g.config.start} · ${g.config.legs === 1 ? '1 leg' : 'Best of ' + g.config.legs + ' leg'}</div>
+        <div class="res-actions">
+          <button class="ubtn" data-action="undo" aria-label="Indietro di un turno" ${g.history.length ? '' : 'disabled'}>↶</button>
+          <button class="btn" data-action="open-stats">📊 Statistiche</button>
+          <button class="btn secondary" data-action="rematch">↺ Rivincita</button>
+          <button class="ubtn" data-action="redo" aria-label="Avanti di un turno" ${g.future.length ? '' : 'disabled'}>↷</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  const p = pById(g, g.currentId);
+  const rem = g.score[g.currentId];
+  const chk = checkoutRoute(rem, g.config.doubleOut);
+  const chkNote = checkoutNote(rem, g.config.doubleOut);
+  const chkHtml = chk
+    ? `💡 Chiudi con ${checkoutTokens(chk)}`
+    : (chkNote ? `<span class="dm-none">${chkNote}</span>` : '');
+  return `<div class="dock" role="region" aria-label="Inserisci punteggio">
+    <div class="dock-in">
+      <div class="dock-head">
+        <button class="ubtn sm" data-action="undo" aria-label="Indietro di un turno" title="Indietro di un turno" ${g.history.length ? '' : 'disabled'}>↶</button>
+        <div class="dock-who">
+          <span class="dw-name">🎯 ${esc(p.name)}</span>
+          <span class="dw-rem">restano <b>${fmt(rem)}</b></span>
+        </div>
+        <button class="ubtn sm" data-action="switch-turn" aria-label="Inverti turno" title="Inverti turno">⇄</button>
+        <button class="ubtn sm" data-action="redo" aria-label="Avanti di un turno" title="Avanti di un turno" ${g.future.length ? '' : 'disabled'}>↷</button>
+      </div>
+      <div class="dock-mid">
+        <div class="dm-chk" id="edChk">${chkHtml}</div>
+        <div class="dm-val">
+          <div class="ed-display ${ui.entry === '' ? 'blank' : ''}" id="edDisplay">${ui.entry === '' ? '—' : esc(ui.entry)}</div>
+          <div class="ed-prev" id="edPrev">Totale delle 3 frecce (0–180)</div>
+        </div>
+      </div>
+      <div class="qchips">
+        ${QUICK.map(v => `<button class="chip" data-action="entry-quick" data-val="${v}">${v}</button>`).join('')}
+      </div>
+      <div class="keypad">
+        ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="key" data-action="entry-digit" data-val="${n}">${n}</button>`).join('')}
+        <button class="key fn" data-action="entry-back" aria-label="Cancella ultima cifra">⌫</button>
+        <button class="key" data-action="entry-digit" data-val="0">0</button>
+        <button class="key go" id="edGo" data-action="entry-confirm" aria-label="Conferma punteggio">✓</button>
+      </div>
+    </div>
+  </div>`;
+}
 function gameHTML() {
   const g = curGame();
   if (!g) return '';
@@ -772,39 +890,29 @@ function gameHTML() {
   const cards = g.players.map(p => playerCardHTML(g, p)).join('');
   const meta = configSummary(g).map((x, i) => `<span class="meta-pill ${i === 0 ? 'live' : ''}">${esc(x)}</span>`).join('') +
     `<span class="meta-pill live">${g.config.sets > 0 ? 'Set ' + g.setNo + ' · ' : ''}Leg ${g.legNo}</span>`;
-  const bar = g.finished
-    ? `<button class="ubtn" data-action="undo" aria-label="Indietro di un turno" ${g.history.length ? '' : 'disabled'}>↶</button>
-       <button class="btn" data-action="open-stats">📊 Statistiche</button>
-       <button class="btn secondary" data-action="rematch">↺ Rivincita</button>
-       <button class="ubtn" data-action="redo" aria-label="Avanti di un turno" ${g.future.length ? '' : 'disabled'}>↷</button>`
-    : `<button class="ubtn" data-action="undo" aria-label="Indietro di un turno" ${g.history.length ? '' : 'disabled'}>↶</button>
-       <button class="btn" data-action="open-entry">Inserisci punteggio</button>
-       <button class="ubtn" data-action="redo" aria-label="Avanti di un turno" ${g.future.length ? '' : 'disabled'}>↷</button>`;
-  return `<header class="topbar">
+  return `<div class="game">
+    <header class="topbar">
       <button class="iconbtn" data-action="back" aria-label="Indietro">‹</button>
       <h1>${g.name ? esc(g.name) : 'Partita'}</h1>
       <button class="iconbtn" data-action="menu" aria-label="Menu partita">⋯</button>
     </header>
     <div class="meta-strip">${meta}</div>
-    ${g.finished && g.winnerId ? `<div class="banner">🏆 ${esc(nameOf(g, g.winnerId))} vince il match</div>` : ''}
     <section class="cards" style="${gs}">${cards}</section>
-    ${g.finished ? '' : `<div class="turnrow"><button class="pillbtn" data-action="switch-turn">⇄ Inverti turno</button></div>`}
-    ${histHTML(g)}
-    <div class="bottombar"><div class="inner">${bar}</div></div>`;
+    <div class="gmid">${histHTML(g)}</div>
+    ${dockHTML(g)}
+  </div>`;
 }
 
-/* ---------- sheets ---------- */
+/* ---------- sheets ---------- *//* ---------- sheets ---------- */
 function sheetWrap(inner) {
   return `<div class="sheet-wrap"><div class="backdrop" data-action="close-sheet"></div>${inner}</div>`;
 }
 function sheetHTML() {
   if (ui.sheet === 'new') return newGameSheet();
-  if (ui.sheet === 'entry') return entrySheet();
   if (ui.sheet === 'stats') return statsSheet();
   if (ui.sheet === 'menu') return menuSheet();
   if (ui.sheet === 'rename') return renameSheet();
   if (ui.sheet === 'add-player') return addPlayerSheet();
-  if (ui.sheet === 'winner') return winnerSheet();
   return '';
 }
 function playerRowsHTML() {
@@ -853,40 +961,6 @@ function newGameSheet() {
       </div>
     </div>
     <div class="sheet-foot"><button class="btn" data-action="new-create">Inizia partita</button></div>
-  </div>`);
-}
-function entrySheet() {
-  const g = curGame();
-  if (!g) return '';
-  const p = pById(g, g.currentId);
-  const rem = g.score[g.currentId];
-  const chk = checkoutRoute(rem, g.config.doubleOut);
-  const chkNote = checkoutNote(rem, g.config.doubleOut);
-  const chkHtml = chk
-    ? `<div class="ed-chk">💡 Chiudi con ${checkoutTokens(chk)}</div>`
-    : (chkNote ? `<div class="ed-chk none">${chkNote}</div>` : '');
-  return sheetWrap(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Inserisci punteggio">
-    <div class="sheet-head">
-      <button class="iconbtn" data-action="entry-undo" aria-label="Torna indietro di un turno" ${g.history.length ? '' : 'disabled'}>↶</button>
-      <h2>Turno di ${esc(p.name)}</h2>
-      <button class="iconbtn" data-action="close-sheet" aria-label="Chiudi">✕</button>
-    </div>
-    <div class="sheet-body entry-body">
-      <div class="ed-rem">Restano <b>${fmt(rem)}</b></div>
-      ${chkHtml}
-      <div class="ed-display ${ui.entry === '' ? 'empty' : ''}" id="edDisplay">${ui.entry === '' ? '—' : esc(ui.entry)}</div>
-      <div class="ed-prev" id="edPrev">Totale delle 3 frecce (0–180)</div>
-      <div class="qchips">
-        ${QUICK.map(v => `<button class="chip" data-action="entry-quick" data-val="${v}">${v}</button>`).join('')}
-      </div>
-      <div class="keypad">
-        ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="key" data-action="entry-digit" data-val="${n}">${n}</button>`).join('')}
-        <button class="key fn" data-action="entry-back" aria-label="Cancella ultima cifra">⌫</button>
-        <button class="key" data-action="entry-digit" data-val="0">0</button>
-        <button class="key go" id="edGo" data-action="entry-confirm" aria-label="Conferma punteggio">✓</button>
-      </div>
-      <button class="pillbtn skipturn" data-action="switch-turn">⇄ Inverti turno</button>
-    </div>
   </div>`);
 }
 function statsBlockHTML(g, p) {
@@ -964,33 +1038,6 @@ function addPlayerSheet() {
     <div class="sheet-foot"><button class="btn" data-action="add-player-save">Aggiungi</button></div>
   </div>`);
 }
-function winnerSheet() {
-  const g = curGame();
-  if (!g || !g.winnerId) return '';
-  const w = pById(g, g.winnerId);
-  const rows = g.players.map(p => {
-    const st = g.stats[p.id];
-    return `<div class="winner-row"><span>${esc(p.name)}</span><b>Avg ${fmtAvg(avg3(st))}</b></div>`;
-  }).join('');
-  return sheetWrap(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Vincitore">
-    <div class="sheet-head"><h2>Fine partita</h2><button class="iconbtn" data-action="close-sheet" aria-label="Chiudi">✕</button></div>
-    <div class="sheet-body">
-      <div class="winner-box">
-        <div class="winner-trophy">🏆</div>
-        <div class="winner-name">${esc(w.name)} vince!</div>
-        <div class="winner-sub">${g.config.sets > 0 ? 'Set vinti: ' + (g.setsWon[w.id] || 0) : 'Leg vinti: ' + (g.legsWon[w.id] || 0)} · ${g.config.start} · ${g.config.legs === 1 ? '1 leg' : 'Best of ' + g.config.legs + ' leg'}</div>
-      </div>
-      <div class="winner-grid">${rows}</div>
-    </div>
-    <div class="sheet-foot col">
-      <div class="row2">
-        <button class="btn secondary" data-action="open-stats">📊 Statistiche</button>
-        <button class="btn" data-action="rematch">↺ Rivincita</button>
-      </div>
-    </div>
-  </div>`);
-}
-
 /* ---------- stampa / PDF ---------- */
 function printReport(g) {
   const sheet = $('#printSheet');
@@ -1039,15 +1086,17 @@ function afterRender() {
     if (b) b.scrollTop = b.scrollHeight;
     ui.sheetBottom = false;
   }
-  if (ui.sheet === 'entry') updateEntryUI();
+  if (ui.view === 'game' && !ui.sheet) updateEntryUI();
 }
 function render(keepScroll) {
   const y = window.scrollY || 0;
   if (ui.view === 'game' && !curGame()) { ui.view = 'home'; ui.gameId = null; }
   const app = document.getElementById('app');
   app.innerHTML = (ui.view === 'game' ? gameHTML() : homeHTML()) + sheetHTML();
-  document.body.classList.toggle('sheet-open', !!ui.sheet);
-  window.scrollTo(0, keepScroll ? y : 0);
+  const playing = ui.view === 'game';
+  app.classList.toggle('playing', playing);
+  document.body.classList.toggle('playing', playing);
+  if (!playing) window.scrollTo(0, keepScroll ? y : 0);
   afterRender();
 }
 
@@ -1061,7 +1110,7 @@ function updateEntryUI() {
   if (!disp) return;
   const e = ui.entry;
   disp.textContent = e === '' ? '—' : e;
-  disp.classList.toggle('empty', e === '');
+  disp.classList.toggle('blank', e === '');
   const v = e === '' ? null : parseInt(e, 10);
   let txt = 'Totale delle 3 frecce (0–180)', bad = false, good = false;
   if (v != null) {
@@ -1114,7 +1163,7 @@ function createGame() {
   });
   state.games.push(g);
   save();
-  ui.gameId = g.id; ui.view = 'game'; ui.sheet = 'entry'; ui.entry = ''; ui.newGame = null;
+  ui.gameId = g.id; ui.view = 'game'; ui.sheet = null; ui.entry = ''; ui.newGame = null;
   render();
 }
 function exportData() {
@@ -1207,9 +1256,6 @@ document.addEventListener('click', e => {
     }
     case 'new-create':
       createGame(); break;
-    case 'open-entry':
-      if (!g || g.finished) break;
-      ui.entry = ''; ui.sheet = 'entry'; render(true); break;
     case 'entry-digit': {
       let d = ui.entry;
       const n = el.dataset.val;
@@ -1241,7 +1287,7 @@ document.addEventListener('click', e => {
       if (!res) { render(true); break; }
       if (res.matchWon) {
         sndWin();
-        ui.sheet = 'winner';
+        ui.entry = '';
         render(true);
       } else {
         if (res.bust) { sndBust(); toast(`Bust! ${nameOf(g, res.pid)} resta a ${fmt(res.rem)}`, 'bad'); }
@@ -1256,19 +1302,7 @@ document.addEventListener('click', e => {
           toast(`${nameOf(g, res.pid)}: ${fmt(res.v)} · restano ${fmt(res.rem)}`);
         }
         ui.entry = '';
-        /* il tastierino resta aperto e passa da solo al giocatore successivo */
-        ui.sheet = 'entry';
-        render(true);
-      }
-      break;
-    }
-    case 'entry-undo': {
-      if (!g) break;
-      if (doUndo(g)) {
-        save();
-        ui.entry = '';
-        ui.sheet = g.finished ? 'winner' : 'entry';
-        toast('↶ Turno annullato');
+        /* il dock resta in basso e passa da solo al giocatore successivo */
         render(true);
       }
       break;
@@ -1408,8 +1442,9 @@ document.addEventListener('keydown', e => {
   }
   const el = e.target;
   const inField = el && el.matches && el.matches('input, textarea, select');
-  // digitazione rapida da tastiera quando è aperto il tastierino
-  if (ui.sheet === 'entry' && !inField) {
+  // digitazione rapida da tastiera quando si è in partita (dock sotto i punteggi)
+  const cg = curGame();
+  if (ui.view === 'game' && cg && !cg.finished && !ui.sheet && !inField) {
     if (/^[0-9]$/.test(e.key)) {
       e.preventDefault();
       const k = document.querySelector(`[data-action="entry-digit"][data-val="${e.key}"]`);
